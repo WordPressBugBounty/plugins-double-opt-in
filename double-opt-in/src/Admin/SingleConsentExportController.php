@@ -121,7 +121,7 @@ class SingleConsentExportController {
 			'registration_ip'   => $optIn->getIpRegister(),
 			'confirmation_ip'   => $optIn->getIpConfirmation(),
 			'optout_ip'         => $optIn->getIpOptOut(),
-			'hash'              => $optIn->getHash(),
+			// No `hash`: the token confirms and unsubscribes (DOI-23).
 		);
 	}
 

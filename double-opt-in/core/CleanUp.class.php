@@ -118,7 +118,6 @@ namespace forge12\contactform7\CF7DoubleOptIn {
 		    // Log the start of the deletion attempt.
 		    $this->get_logger()->info( 'Attempting to delete opt-in entry by hash.', [
 			    'plugin' => 'double-opt-in',
-			    'hash'   => $hash,
 		    ] );
 
 		    $table_name = $wpdb->prefix . 'f12_cf7_doubleoptin';
@@ -135,7 +134,7 @@ namespace forge12\contactform7\CF7DoubleOptIn {
 		    $this->get_logger()->info('Deleting opt-in entry by hash.', [
 			    'plugin' => 'double-opt-in',
 			    'method' => __METHOD__,
-			    'hash'   => $hash,
+			    'optin_id' => is_array( $row ) ? (int) $row['id'] : null,
 		    ]);
 
 		    if ( is_array( $row ) ) {
@@ -154,7 +153,7 @@ namespace forge12\contactform7\CF7DoubleOptIn {
 			    $this->get_logger()->error('Database error while deleting opt-in entry.', [
 				    'plugin' => 'double-opt-in',
 				    'method' => __METHOD__,
-				    'hash'   => $hash,
+				    'optin_id' => is_array( $row ) ? (int) $row['id'] : null,
 				    'error'  => $wpdb->last_error,
 			    ]);
 
@@ -165,7 +164,6 @@ namespace forge12\contactform7\CF7DoubleOptIn {
 			    $this->get_logger()->notice('No opt-in entry found for provided hash.', [
 				    'plugin' => 'double-opt-in',
 				    'method' => __METHOD__,
-				    'hash'   => $hash,
 			    ]);
 
 			    return 0;
@@ -174,7 +172,7 @@ namespace forge12\contactform7\CF7DoubleOptIn {
 		    $this->get_logger()->notice('Opt-in entry successfully deleted.', [
 			    'plugin'       => 'double-opt-in',
 			    'method'       => __METHOD__,
-			    'hash'         => $hash,
+			    'optin_id'     => is_array( $row ) ? (int) $row['id'] : null,
 			    'rows_deleted' => $result,
 		    ]);
 
@@ -589,7 +587,6 @@ namespace forge12\contactform7\CF7DoubleOptIn {
 
 				    $this->get_logger()->debug( 'OptInDeletedEvent dispatched', [
 					    'plugin' => 'double-opt-in',
-					    'hash'   => $hash,
 					    'reason' => $reason,
 				    ] );
 			    }

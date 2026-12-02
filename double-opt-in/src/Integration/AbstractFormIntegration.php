@@ -19,6 +19,7 @@ use Forge12\DoubleOptIn\Files\FileStorage;
 use Forge12\DoubleOptIn\FollowUp\FollowUpAttempt;
 use Forge12\DoubleOptIn\FollowUp\FollowUpCoordinator;
 use Forge12\DoubleOptIn\Frontend\ErrorNotification;
+use Forge12\DoubleOptIn\Service\OptOutPlaceholder;
 use Forge12\DoubleOptIn\Service\RateLimiter;
 use forge12\contactform7\CF7DoubleOptIn\CF7DoubleOptIn;
 use forge12\contactform7\CF7DoubleOptIn\IPHelper;
@@ -805,7 +806,6 @@ abstract class AbstractFormIntegration implements FormIntegrationInterface {
 			'doubleoptin_form_time'    => wp_date( get_option( 'time_format' ) ),
 			'doubleoptin_form_email'   => get_option( 'admin_email' ),
 			'doubleoptinlink'          => $optIn->get_link_optin( $formParameter ),
-			'doubleoptoutlink'         => $optIn->get_link_optout(),
 			'doubleoptin_privacy_url'  => $this->getPrivacyPolicyUrl(),
 		);
 
@@ -816,7 +816,8 @@ abstract class AbstractFormIntegration implements FormIntegrationInterface {
 			$body = str_replace( '[' . $key . ']', (string) $value, $body );
 		}
 
-		return $body;
+		// Every spelling of the opt-out link, not only the short one (DOI-6).
+		return OptOutPlaceholder::replace( $body, (string) $optIn->get_link_optout() );
 	}
 
 	/**
@@ -1110,7 +1111,6 @@ abstract class AbstractFormIntegration implements FormIntegrationInterface {
 				'OptIn not found for hash',
 				array(
 					'plugin' => 'double-opt-in',
-					'hash'   => $hash,
 				)
 			);
 			self::setValidationStatus( 'not_found' );

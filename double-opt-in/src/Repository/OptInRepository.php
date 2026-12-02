@@ -77,7 +77,6 @@ class OptInRepository implements OptInRepositoryInterface {
 				'OptIn not found by hash',
 				array(
 					'plugin' => 'double-opt-in',
-					'hash'   => $hash,
 				)
 			);
 			return null;
@@ -253,7 +252,6 @@ class OptInRepository implements OptInRepositoryInterface {
 			array(
 				'plugin' => 'double-opt-in',
 				'id'     => $id,
-				'hash'   => $hash,
 			)
 		);
 
@@ -339,7 +337,6 @@ class OptInRepository implements OptInRepositoryInterface {
 				'Failed to delete OptIn by hash',
 				array(
 					'plugin' => 'double-opt-in',
-					'hash'   => $hash,
 					'error'  => $this->wpdb->last_error,
 				)
 			);
@@ -350,7 +347,6 @@ class OptInRepository implements OptInRepositoryInterface {
 			'OptIn deleted by hash',
 			array(
 				'plugin'  => 'double-opt-in',
-				'hash'    => $hash,
 				'deleted' => $result,
 			)
 		);

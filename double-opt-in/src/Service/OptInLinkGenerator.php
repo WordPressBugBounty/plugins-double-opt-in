@@ -136,15 +136,17 @@ class OptInLinkGenerator {
 	public function replacePlaceholders( string $text, OptIn $optIn, array $parameter = array() ): string {
 		$replacements = array(
 			'[doubleoptinlink]'   => $this->generateOptInLink( $optIn, $parameter ),
-			'[doubleoptoutlink]'  => $this->generateOptOutLink( $optIn ),
 			'[doubleoptinhash]'   => $optIn->getHash(),
 			'[doubleoptin_email]' => $optIn->getEmail(),
 		);
 
-		return str_replace(
+		$text = str_replace(
 			array_keys( $replacements ),
 			array_values( $replacements ),
 			$text
 		);
+
+		// Every spelling of the opt-out link, not only the short one (DOI-6).
+		return OptOutPlaceholder::replace( $text, $this->generateOptOutLink( $optIn ) );
 	}
 }

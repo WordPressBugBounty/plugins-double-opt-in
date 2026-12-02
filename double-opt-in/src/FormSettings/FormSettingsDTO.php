@@ -135,6 +135,23 @@ class FormSettingsDTO {
 	public array $fieldMapping = array();
 
 	/**
+	 * Own text for the hint after submitting (CF7). `{email}` stands for the
+	 * masked address. Empty = the default text. Plain text, per form; not
+	 * part of the shared subscription configuration.
+	 *
+	 * @var string
+	 */
+	public string $submitNoticeMessage = '';
+
+	/**
+	 * Whether the hint shows its extra lines (sender/subject, spam folder,
+	 * typo) and the "open your inbox" link.
+	 *
+	 * @var bool
+	 */
+	public bool $submitNoticeDetails = true;
+
+	/**
 	 * Additional settings from extensions (e.g., Pro version).
 	 *
 	 * @var array
@@ -165,6 +182,9 @@ class FormSettingsDTO {
 		$dto->consentText       = (string) ( $data['consent_text'] ?? $data['consentText'] ?? '' );
 		$dto->fieldMapping      = (array) ( $data['field_mapping'] ?? $data['fieldMapping'] ?? array() );
 		$dto->consentField      = (string) ( $data['consent_field'] ?? $data['consentField'] ?? '' );
+
+		$dto->submitNoticeMessage = (string) ( $data['submit_notice_message'] ?? $data['submitNoticeMessage'] ?? '' );
+		$dto->submitNoticeDetails = self::toBool( $data['submit_notice_details'] ?? $data['submitNoticeDetails'] ?? true );
 
 		// Addon-contributed extension fields land here via the filter
 		// below. Each Pro addon hooks `f12_doi_settings_dto_from_array`
@@ -200,20 +220,23 @@ class FormSettingsDTO {
 	 */
 	public function toArray(): array {
 		$array = array(
-			'enable'        => $this->enabled ? 1 : 0,
-			'sender'        => $this->sender,
-			'sender_name'   => $this->senderName,
-			'subject'       => $this->subject,
-			'body'          => $this->body,
-			'recipient'     => $this->recipient,
-			'page'          => $this->confirmationPage,
-			'error_page'    => $this->errorRedirectPage,
-			'conditions'    => $this->conditions,
-			'template'      => $this->template,
-			'category'      => $this->category,
-			'consent_text'  => $this->consentText,
-			'consent_field' => $this->consentField,
-			'field_mapping' => $this->fieldMapping,
+			'enable'                => $this->enabled ? 1 : 0,
+			'sender'                => $this->sender,
+			'sender_name'           => $this->senderName,
+			'subject'               => $this->subject,
+			'body'                  => $this->body,
+			'recipient'             => $this->recipient,
+			'page'                  => $this->confirmationPage,
+			'error_page'            => $this->errorRedirectPage,
+			'conditions'            => $this->conditions,
+			'template'              => $this->template,
+			'category'              => $this->category,
+			'consent_text'          => $this->consentText,
+			'consent_field'         => $this->consentField,
+			'field_mapping'         => $this->fieldMapping,
+
+			'submit_notice_message' => $this->submitNoticeMessage,
+			'submit_notice_details' => $this->submitNoticeDetails ? 1 : 0,
 		);
 
 		// Merge extension data
@@ -239,20 +262,23 @@ class FormSettingsDTO {
 	 */
 	public function toCamelCaseArray(): array {
 		$array = array(
-			'enabled'           => $this->enabled,
-			'sender'            => $this->sender,
-			'senderName'        => $this->senderName,
-			'subject'           => $this->subject,
-			'body'              => $this->body,
-			'recipient'         => $this->recipient,
-			'confirmationPage'  => $this->confirmationPage,
-			'errorRedirectPage' => $this->errorRedirectPage,
-			'conditions'        => $this->conditions,
-			'template'          => $this->template,
-			'category'          => $this->category,
-			'consentText'       => $this->consentText,
-			'consentField'      => $this->consentField,
-			'fieldMapping'      => $this->fieldMapping,
+			'enabled'             => $this->enabled,
+			'sender'              => $this->sender,
+			'senderName'          => $this->senderName,
+			'subject'             => $this->subject,
+			'body'                => $this->body,
+			'recipient'           => $this->recipient,
+			'confirmationPage'    => $this->confirmationPage,
+			'errorRedirectPage'   => $this->errorRedirectPage,
+			'conditions'          => $this->conditions,
+			'template'            => $this->template,
+			'category'            => $this->category,
+			'consentText'         => $this->consentText,
+			'consentField'        => $this->consentField,
+			'fieldMapping'        => $this->fieldMapping,
+
+			'submitNoticeMessage' => $this->submitNoticeMessage,
+			'submitNoticeDetails' => $this->submitNoticeDetails,
 		);
 
 		// Merge extension data
@@ -267,6 +293,20 @@ class FormSettingsDTO {
 		 * @since 4.1.0
 		 */
 		return apply_filters( 'f12_doi_settings_dto_to_camel_case_array', $array, $this );
+	}
+
+	/**
+	 * A stored or submitted switch value as bool: `1`, `"1"`, `true`,
+	 * `"true"`, `"on"` are on; `0`, `"0"`, `false`, `""` are off.
+	 *
+	 * @param mixed $value Raw value.
+	 */
+	public static function toBool( $value ): bool {
+		if ( is_bool( $value ) ) {
+			return $value;
+		}
+
+		return filter_var( $value, FILTER_VALIDATE_BOOLEAN );
 	}
 
 	/**

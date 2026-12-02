@@ -100,7 +100,6 @@ class WordPressHookBridge {
 					'Legacy hook f12_cf7_doubleoptin_before_confirm received',
 					array(
 						'plugin' => 'double-opt-in',
-						'hash'   => $hash,
 					)
 				);
 			},
@@ -121,7 +120,6 @@ class WordPressHookBridge {
 					'Legacy hook f12_cf7_doubleoptin_after_confirm received',
 					array(
 						'plugin' => 'double-opt-in',
-						'hash'   => is_string( $hashOrEvent ) ? $hashOrEvent : 'event',
 					)
 				);
 			},
@@ -178,7 +176,6 @@ class WordPressHookBridge {
 					array(
 						'plugin'   => 'double-opt-in',
 						'optin_id' => $event->getOptInId(),
-						'hash'     => $event->getHash(),
 					)
 				);
 			},
@@ -193,7 +190,6 @@ class WordPressHookBridge {
 					'OptInDeletedEvent dispatched',
 					array(
 						'plugin'     => 'double-opt-in',
-						'hash'       => $event->getHash(),
 						'deleted_by' => $event->getDeletedBy(),
 					)
 				);

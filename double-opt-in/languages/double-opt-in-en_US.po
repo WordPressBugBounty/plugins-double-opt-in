@@ -4939,3 +4939,6 @@ msgstr "Suggested field name"
 
 msgid "The consent text and the consent field stay with each form. They record what visitors saw on that form, which a subscription cannot know."
 msgstr "The consent text and the consent field stay with each form. They record what visitors saw on that form, which a subscription cannot know."
+
+msgid "1 form"
+msgstr "1 form"

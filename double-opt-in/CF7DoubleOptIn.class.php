@@ -15,7 +15,7 @@ namespace forge12\contactform7\CF7DoubleOptIn {
 	 * Description: This plugin allows you to add a double OptIn System to your Contact Form 7 & Avada Forms.
 	 * Text Domain: double-opt-in
 	 * Domain Path: /languages
-	 * Version: 5.14.0
+	 * Version: 5.15.0
 	 * Requires at least: 6.0
 	 * Requires PHP: 7.4
 	 * Author: Forge12 Interactive GmbH
@@ -57,7 +57,7 @@ namespace forge12\contactform7\CF7DoubleOptIn {
 	}
 
 	if ( ! defined( 'FORGE12_OPTIN_VERSION' ) ) {
-		define( 'FORGE12_OPTIN_VERSION', '5.14.0' );
+		define( 'FORGE12_OPTIN_VERSION', '5.15.0' );
 	}
 
 	// Addon API version — semver-independent from the plugin's marketing
@@ -239,16 +239,20 @@ namespace forge12\contactform7\CF7DoubleOptIn {
 			);
 
 			$data = array(
-				'enable'      => 0,
-				'sender'      => get_bloginfo( 'admin_email' ),
-				'sender_name' => '',
-				'subject'     => '',
-				'body'        => '',
-				'recipient'   => '',
-				'page'        => - 1,
-				'conditions'  => 'disabled',
-				'template'    => '',
-				'category'    => 0,
+				'enable'                => 0,
+				'sender'                => get_bloginfo( 'admin_email' ),
+				'sender_name'           => '',
+				'subject'               => '',
+				'body'                  => '',
+				'recipient'             => '',
+				'page'                  => - 1,
+				'conditions'            => 'disabled',
+				'template'              => '',
+				'category'              => 0,
+				// The hint after submitting (5.15.0). Declared here because
+				// CF7Integration::save() only keeps keys the defaults know.
+				'submit_notice_message' => '',
+				'submit_notice_details' => 1,
 			);
 
 			$data = apply_filters( 'f12_cf7_doubleoptin_get_parameter', $data );
@@ -303,10 +307,8 @@ namespace forge12\contactform7\CF7DoubleOptIn {
 			// Initialize the DI Container and Service Providers (v4.0+ Enterprise Architecture)
 			$this->initializeContainer();
 
-			// Register the Avada deprecation notice + grandfather-license claim flow.
-			// Covers the migration of Avada support out of Core into the paid
-			// addon-avada plugin planned for 5.0. The notice only renders on
-			// sites that actually use DOI with an Avada form.
+			// Register the Avada Pro hint: a dismissible notice when Avada runs
+			// without addon-avada (the integration is part of Double Opt-In Pro).
 			\Forge12\DoubleOptIn\Migration\AvadaDeprecationNotice::register();
 
 			if ( ! get_option( 'f12_cf7_doubleoptin_installed_at' ) ) {
@@ -770,11 +772,9 @@ namespace forge12\contactform7\CF7DoubleOptIn {
 				echo wp_kses_post( $upgrade_notice );
 			}
 
-			// Avada deprecation notice is handled by
+			// The Avada Pro hint is handled by
 			// Forge12\DoubleOptIn\Migration\AvadaDeprecationNotice (registered in
-			// __construct). That class renders a proper admin notice on every
-			// admin page with a grandfather-license claim button, rather than
-			// a one-shot message at update time.
+			// __construct), not by a one-shot message at update time.
 		},
 		10,
 		2

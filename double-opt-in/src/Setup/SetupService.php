@@ -678,7 +678,21 @@ class SetupService {
 	}
 
 	private static function siteDomain(): string {
-		$host = (string) wp_parse_url( home_url( '/' ), PHP_URL_HOST );
+		return self::mailDomainOf( (string) wp_parse_url( home_url( '/' ), PHP_URL_HOST ) );
+	}
+
+	/**
+	 * The domain a sender address of this site should end in, or '' when the
+	 * host cannot carry a mailbox (`localhost`, an IP address). The wizard
+	 * compares the sender against it; for '' it gives no advice, because
+	 * "use an address ending in @localhost" names an address that no inbox
+	 * accepts and is_email() rejects.
+	 */
+	public static function mailDomainOf( string $host ): string {
+		$host = strtolower( trim( $host, " \t\n\r\0\x0B[]" ) );
+		if ( $host === '' || strpos( $host, '.' ) === false || filter_var( $host, FILTER_VALIDATE_IP ) !== false ) {
+			return '';
+		}
 		return strpos( $host, 'www.' ) === 0 ? substr( $host, 4 ) : $host;
 	}
 

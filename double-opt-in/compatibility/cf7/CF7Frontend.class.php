@@ -259,7 +259,11 @@ namespace forge12\contactform7\CF7DoubleOptIn {
 					return;
 				}
 
-				$parameter['formUrl'] = $submission->get_meta( 'url' );
+				// CF7 takes the URL from the Referer header (DOI-35): own site only.
+				$parameter['formUrl'] = \Forge12\DoubleOptIn\Service\SameSiteUrl::orPermalink(
+					$submission->get_meta( 'url' ),
+					(int) $submission->get_meta( 'container_post_id' )
+				);
 
 				/**
 				 * Filter to render custom email templates.
@@ -317,7 +321,6 @@ namespace forge12\contactform7\CF7DoubleOptIn {
 				if ( $OptIn === null ) {
 					$this->get_logger()->warning( 'OptIn not found for hash', [
 						'plugin' => 'double-opt-in',
-						'hash'   => $hash,
 					] );
 
 					return;

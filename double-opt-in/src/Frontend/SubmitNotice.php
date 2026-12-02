@@ -160,11 +160,25 @@ class SubmitNotice {
 	/**
 	 * Everything the frontend script renders, translated here.
 	 *
+	 * @param string $email   The visitor's address.
+	 * @param string $sender  Sender address of the confirmation mail.
+	 * @param string $subject Subject of the confirmation mail.
+	 * @param bool   $details Whether to add the extra lines and the inbox
+	 *                        link (form setting `submit_notice_details`, 5.15.0).
+	 *
 	 * @return array{masked: string, lines: string[], inbox: array{name: string, url: string, label: string}|null}
 	 */
-	public static function build( string $email, string $sender = '', string $subject = '' ): array {
+	public static function build( string $email, string $sender = '', string $subject = '', bool $details = true ): array {
 		$masked = self::mask( $email );
 		$lines  = array();
+
+		if ( ! $details ) {
+			return array(
+				'masked' => $masked,
+				'lines'  => $lines,
+				'inbox'  => null,
+			);
+		}
 
 		if ( $sender !== '' && $subject !== '' ) {
 			$lines[] = sprintf(
@@ -295,8 +309,17 @@ class SubmitNotice {
 
 	/**
 	 * The success message that replaces the form plugin's default "sent".
+	 *
+	 * @param string $masked The masked address, see mask().
+	 * @param string $custom The form's own text (setting `submit_notice_message`,
+	 *                       5.15.0). `{email}` becomes the masked address;
+	 *                       empty means the default text.
 	 */
-	public static function message( string $masked ): string {
+	public static function message( string $masked, string $custom = '' ): string {
+		if ( trim( $custom ) !== '' ) {
+			return str_replace( '{email}', $masked, trim( $custom ) );
+		}
+
 		if ( $masked === '' ) {
 			return __( 'Almost done: please confirm your address. We have sent you a mail with a confirmation link.', 'double-opt-in' );
 		}

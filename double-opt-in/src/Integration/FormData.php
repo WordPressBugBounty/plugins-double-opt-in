@@ -172,7 +172,11 @@ final class FormData implements FormDataInterface {
 		}
 
 		$meta = array(
-			'source_url' => $submission->get_meta( 'url' ),
+			// CF7 takes the URL from the Referer header (DOI-35): own site only.
+			'source_url' => \Forge12\DoubleOptIn\Service\SameSiteUrl::orPermalink(
+				$submission->get_meta( 'url' ),
+				self::cf7ContainerPostId( $submission )
+			),
 			'timestamp'  => $submission->get_meta( 'timestamp' ),
 			'ip_address' => $submission->get_meta( 'remote_ip' ),
 			'user_agent' => $submission->get_meta( 'user_agent' ),
@@ -187,6 +191,20 @@ final class FormData implements FormDataInterface {
 			'',
 			$form->form_html()
 		);
+	}
+
+	/**
+	 * The page the CF7 form was embedded in, 0 when unknown.
+	 *
+	 * @param mixed $submission The CF7 submission (WPCF7_Submission).
+	 */
+	private static function cf7ContainerPostId( $submission ): int {
+		if ( ! is_object( $submission ) || ! method_exists( $submission, 'get_meta' ) ) {
+			return 0;
+		}
+		$id = $submission->get_meta( 'container_post_id' );
+
+		return is_numeric( $id ) ? (int) $id : 0;
 	}
 
 	/**

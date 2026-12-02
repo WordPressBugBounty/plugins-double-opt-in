@@ -35,6 +35,14 @@ Beim Update werden aktive Formulare auf Vollständigkeit geprüft, und unvollst�
 
 ![Meldung bei fehlendem Häkchen](images/de/consent-required.png)
 
+## Nach dem Absenden erscheint nicht „Fast geschafft …"
+
+Das Plugin ersetzt nur den Standardtext von Contact Form 7. Steht im Formular unter **Meldungen** → „Die Nachricht des Absenders wurde erfolgreich gesendet" ein eigener Text (zum Beispiel „Vielen Dank für Ihre Registrierung!"), bleibt er stehen. Der Hinweis zur Bestätigungsmail erscheint trotzdem als eigener Block darunter.
+
+- Soll „Fast geschafft …" erscheinen: den Standardtext von Contact Form 7 eintragen („Vielen Dank für Ihre Nachricht. Sie wurde versendet.") und speichern. Das Feld nicht leeren, sonst bleibt die Meldung leer.
+- Oder den eigenen Text so formulieren, dass er zum Double Opt-In passt, etwa „Bitte bestätigen Sie Ihre Anmeldung über den Link in der E-Mail."
+- Oder den Text in den Formular-Einstellungen festlegen: Reiter **Allgemein** → **Hinweis nach dem Absenden**. Er gilt dann unabhängig davon, was unter **Meldungen** steht.
+
 ## Der Bestätigungslink funktioniert nicht
 
 | Meldung | Ursache |

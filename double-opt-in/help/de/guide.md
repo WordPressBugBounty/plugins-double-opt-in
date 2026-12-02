@@ -51,6 +51,12 @@ Der Link in der Mail führt auf die gewählte Bestätigungsseite, ohne Auswahl a
 
 Formular absenden, Bestätigungsmail öffnen, Link anklicken. Unter **Double Opt-In → Opt-Ins** erscheint der Datensatz mit Status **Bestätigt**. Im Detail stehen Zeitpunkte, IP-Adressen, Einwilligungstext und der Versandstatus der Bestätigungsmail. Beim Testen greift die Anmeldegrenze: standardmäßig drei Anmeldungen pro Adresse und fünf pro IP je Stunde.
 
+Bestätigt ist ein Opt-In nur durch den Klick des Empfängers auf den Link. Nur dieser Klick löst die Folgeaktionen aus (Formular-Mails, Webhooks, Newsletter-Übergabe) und die Benachrichtigung „Opt-In bestätigt“. Ein Status, der im Backend zurückgesetzt oder auf anderem Weg geändert wird, gilt nicht als Einwilligung des Empfängers und löst nichts aus.
+
+Bei Contact Form 7 ersetzt das Plugin die Erfolgsmeldung nach dem Absenden durch den Hinweis „Fast geschafft …". Das gilt nur, solange im Formular unter **Meldungen** noch der Standardtext von Contact Form 7 steht. Ein selbst geschriebener Text bleibt unverändert; der Hinweis zur Bestätigungsmail erscheint dann als eigener Block darunter.
+
+Den Text des Hinweises legen Sie je Formular fest: Reiter **Allgemein**, Abschnitt **Hinweis nach dem Absenden** (nur bei Contact Form 7). `{email}` steht dort für die maskierte Adresse (a***@example.com); ein leeres Feld zeigt den Standardtext. Ein hier eingetragener Text ersetzt auch eine eigene Erfolgsmeldung aus Contact Form 7. Mit dem Schalter **Zusatzhinweise anzeigen** blenden Sie Absender und Betreff, den Hinweis auf den Spam-Ordner, den Tippfehler-Hinweis und den Link zum Postfach aus.
+
 ![Opt-In-Liste](images/de/optins.png)
 
 ![Opt-In-Detail mit dem Zustellstatus „Konnte nicht verschickt werden"](images/de/optin-mail-failed.png)

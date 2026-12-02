@@ -5198,3 +5198,29 @@ msgstr ""
 
 msgid "The consent text and the consent field stay with each form. They record what visitors saw on that form, which a subscription cannot know."
 msgstr ""
+
+msgid "1 form"
+msgstr ""
+
+#: src/Migration/AvadaDeprecationNotice.php
+msgid "The Avada integration is included in Double Opt-In Pro."
+msgstr ""
+
+#: packages/core/admin-ui/src/pages/UserCreationPage.tsx
+#. translators: %1$s: add-on name ("Domain Blocklist")
+msgid "The <strong>%1$s</strong> addon is active. It rejects blocked domains before any opt-in record or confirmation mail is created, so no user is created for them either."
+msgstr ""
+
+#: packages/core/admin-ui/src/pages/UserCreationPage.tsx
+msgid "Open the blocklist settings"
+msgstr ""
+
+#: packages/core/admin-ui/src/pages/UserCreationPage.tsx
+#. translators: %1$s: add-on name ("Domain Blocklist")
+msgid "Use the <strong>%1$s</strong> addon. It intercepts before any opt-in record or confirmation mail is created — cleaner than skipping just the user-creation step."
+msgstr ""
+
+#: packages/core/admin-ui/src/pages/UserCreationPage.tsx
+#. translators: %1$s: name of a WordPress filter hook
+msgid "For one-off custom rules, third-party code can hook into the <code>%1$s</code> filter."
+msgstr ""

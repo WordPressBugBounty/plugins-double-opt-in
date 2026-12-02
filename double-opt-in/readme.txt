@@ -3,9 +3,9 @@ Contributors: forge12
 Donate link: https://www.paypal.com/donate?hosted_button_id=MGZTVZH3L5L2G
 Tags: contact form 7, double opt-in, gdpr, email verification, newsletter
 Requires at least: 6.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 5.14.0
+Stable tag: 5.15.0
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -66,7 +66,7 @@ After activation, a setup wizard asks for the sender, the forms that should ask 
 * **Pagination & Search** -- search and filter opt-in records in the admin dashboard
 * **Admin Tooltips** -- contextual help tooltips throughout the admin interface
 * **WordPress Multisite** -- network-wide activation creates tables on all sites automatically
-* **Developer Hooks** -- 48 action hooks, 86 filters, and 13 typed events for full extensibility
+* **Developer Hooks** -- 47 action hooks, 84 filters, and 13 typed events for full extensibility
 
 = Pro Features =
 
@@ -163,7 +163,7 @@ The free Core plugin supports **Contact Form 7** out of the box. Support for **A
 
 = I used Avada with this plugin before. What happens now? =
 
-If you configured Double Opt-In on an Avada form before Core 5.0, a one-time notice appears in your WordPress admin with a **"Claim free Avada grandfather license"** button. One click installs the paid Avada addon with a permanent free license bound to your site. Your existing setup continues working with zero configuration changes. The free claim window is open until October 2026.
+Since Core 5.0 the Avada integration is no longer part of the free plugin. It is included in Double Opt-In Pro. Free grandfather licenses claimed before October 1, 2026 remain valid; new ones are no longer issued.
 
 = Can I customize the confirmation email? =
 
@@ -218,7 +218,7 @@ The free version requires at least one supported form plugin. However, developer
 
 = Where can I find the developer documentation? =
 
-A hook, filter, and event reference with code examples ships at `docs/hooks-and-events.md` inside the plugin directory. It documents 29 of the 48 action hooks, 28 of the 86 filters, and all 13 typed events — the ones extensions actually reach for. The rest are discoverable in the source; if you need one documented, ask and we will add it.
+A hook, filter, and event reference with code examples ships at `docs/hooks-and-events.md` inside the plugin directory. It documents 29 of the 47 action hooks, 28 of the 84 filters, and all 13 typed events — the ones extensions actually reach for. The rest are discoverable in the source; if you need one documented, ask and we will add it.
 
 = How do I report a bug or request a feature? =
 
@@ -326,7 +326,7 @@ Cosmetic + maintenance update: the admin menu now reads "Double Opt-In" (was "DO
 Form completeness gate: forms with missing required fields are now auto-disabled on upgrade and at save time, so a half-configured form can no longer silently swallow opt-ins. New file-lifecycle hooks delete attachments when an opt-in is deleted (CF7, Avada, Elementor, Gravity, WPForms). New REST endpoints for opt-out page generation and consent-export audit history. Several legacy-frontend and Avada placeholder fixes. Safe to update — no schema changes; one idempotent admin_init migration disables incomplete forms.
 
 = 5.0.0 =
-**Major release.** The free Core plugin now focuses on Contact Form 7. All other form integrations (Avada, Elementor, Gravity Forms, WPForms) move to separate paid addon plugins. Existing free-plugin users with Avada forms configured qualify for a free permanent grandfather license — a one-click claim button appears in admin. Requires PHP 7.4+ (no longer PHP 8.0).
+**Major release.** The free Core plugin now focuses on Contact Form 7. All other form integrations (Avada, Elementor, Gravity Forms, WPForms) move to separate paid addon plugins. The Avada integration is included in Double Opt-In Pro; grandfather licenses claimed before October 1, 2026 remain valid. Requires PHP 7.4+ (no longer PHP 8.0).
 
 = 3.7.2 =
 Bugfix: Fixed placeholder replacement and admin display broken for Avada forms. Form field placeholders like `[doi_email]` and `[doi_name]` now work correctly in emails. Admin detail view and AJAX modal now show actual form data instead of metadata keys. Added missing `[doubleoptin_privacy_url]` system placeholder. Safe to update.
@@ -373,6 +373,22 @@ New features: Visual email editor, centralized form settings, GDPR anonymization
 Adds optional anonymous telemetry (opt-out). No breaking changes.
 
 == Changelog ==
+
+= 5.15.0 =
+* New: the notice shown after a Contact Form 7 form is sent can be changed per form, in the General tab of the form settings. {email} shows the masked address, and a switch turns the additional hints off. A text set there takes the place of the success message from Contact Form 7; without one nothing changes.
+* New: the API page says whether connecting CleverReach worked (part of the paid CleverReach add-on). Needs CleverReach add-on 0.1.6.
+* Changed: the Avada integration is part of Double Opt-In Pro. A site using Avada forms without the add-on sees one hint that can be dismissed. Grandfather licenses claimed before October 1, 2026 remain valid; new ones are no longer issued.
+* Security: the form address used in mails and confirmation links is restricted to the site's own domain.
+* Security: confirmation tokens are no longer written to the log.
+* Security: the export of a single sign-up from its detail page no longer contains the confirmation token.
+* Fix: on WordPress 7.2 with WP_DEBUG_DISPLAY switched on, a notice about translations being loaded too early could appear before the login page and prevent logging in.
+* Fix: on a site in formal German, the default success message of a Contact Form 7 form saved in informal German counted as your own text, so visitors saw it instead of the hint to confirm their address. The default text is now recognised in every language the plugin ships; a message you wrote yourself stays.
+* Fix: the user creation page no longer suggests installing Domain Blocklist when the add-on is already active; it links to its settings instead. The German text of the hint is a complete sentence again.
+* Fix: the long opt-out placeholder [doubleoptin_optout_url] is replaced in every mail, not only in the opt-out mail.
+* Fix: the setup wizard no longer suggests a sender address on localhost or on an IP address, which WordPress does not accept.
+* Fix: the text of the telemetry setting no longer suggests that data is collected; nothing is sent.
+* Improved: the help explains that only the recipient's click confirms a sign-up, and that a success message you wrote in Contact Form 7 stays.
+* Improved: German and French texts for the new settings.
 
 = 5.14.0 =
 * New: forms that a Pro module groups into a subscription can take their sender, subject, mail, confirmation and error page and category from that subscription. The consent text and consent field always stay with the form, and the settings stored on each form are never changed. Nothing changes without that module.

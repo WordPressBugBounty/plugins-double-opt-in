@@ -4774,8 +4774,8 @@ msgid "Green notice shown on the list page after the visitor clicks Cancel on a 
 msgstr "Avis vert affiché sur la page de liste après que le visiteur a cliqué sur Annuler sur une seule ligne."
 
 #: packages/core/admin-ui/src/pages/SettingsPage.tsx:309
-msgid "Helps improve the plugin. No personal data collected."
-msgstr "Aide à améliorer l'extension. Aucune donnée personnelle collectée."
+msgid "Nothing is sent at the moment. If anonymous usage statistics are ever reintroduced, they will only be sent while this is switched on."
+msgstr "Rien n'est envoyé actuellement. Si des statistiques d'utilisation anonymes sont un jour réintroduites, elles ne seront envoyées que si cette option est activée."
 
 #: packages/core/admin-ui/src/pages/OptOutPage.tsx:1313
 msgid "Hooks Reference"
@@ -8499,3 +8499,73 @@ msgstr "Nom de champ suggéré"
 
 msgid "The consent text and the consent field stay with each form. They record what visitors saw on that form, which a subscription cannot know."
 msgstr "Le texte de consentement et le champ de consentement restent propres à chaque formulaire. Ils consignent ce que les visiteurs ont vu sur ce formulaire, ce qu'un abonnement ne peut pas savoir."
+
+msgid "1 form"
+msgstr "1 formulaire"
+
+#: packages/core/admin-ui/src/pages/ApiPage.tsx:118
+msgid "CleverReach is connected."
+msgstr "CleverReach est connecté."
+
+#: packages/core/admin-ui/src/pages/ApiPage.tsx:121
+msgid "CleverReach did not return the expected data. Please start the connection again."
+msgstr "CleverReach n’a pas renvoyé les données attendues. Veuillez relancer la connexion."
+
+#: packages/core/admin-ui/src/pages/ApiPage.tsx:124
+msgid "CleverReach could not complete the connection. Please check the Client ID and Client Secret and try again."
+msgstr "CleverReach n’a pas pu finaliser la connexion. Veuillez vérifier le Client ID et le Client Secret, puis réessayer."
+
+#: packages/core/admin-ui/src/pages/ApiPage.tsx:129
+msgid "The connection to CleverReach failed. Please try again."
+msgstr "La connexion à CleverReach a échoué. Veuillez réessayer."
+
+#: packages/core/admin-ui/src/components/forms/GeneralTab.tsx:314
+msgid "Notice after submitting"
+msgstr "Message après l’envoi"
+
+#: packages/core/admin-ui/src/components/forms/GeneralTab.tsx:316
+msgid "What the visitor reads right after sending the form, before the address is confirmed."
+msgstr "Ce que le visiteur lit juste après l’envoi du formulaire, avant que l’adresse ne soit confirmée."
+
+#: packages/core/admin-ui/src/components/forms/GeneralTab.tsx:326
+msgid "Almost done: please confirm your address. We have sent a confirmation link to {email}."
+msgstr "Presque terminé : veuillez confirmer votre adresse. Nous avons envoyé un lien de confirmation à {email}."
+
+#: packages/core/admin-ui/src/components/forms/GeneralTab.tsx:332
+msgid "Plain text, no HTML."
+msgstr "Texte brut, sans HTML."
+
+#: packages/core/admin-ui/src/components/forms/GeneralTab.tsx:333
+msgid "shows the address in masked form (a***@example.com). Leave empty for the default text. A text set here also replaces a success message you wrote in Contact Form 7."
+msgstr "affiche l’adresse sous forme masquée (a***@example.com). Laissez vide pour le texte par défaut. Un texte saisi ici remplace aussi un message de réussite que vous avez rédigé dans Contact Form 7."
+
+#: packages/core/admin-ui/src/components/forms/GeneralTab.tsx:339
+msgid "Show additional hints"
+msgstr "Afficher les indications supplémentaires"
+
+#: packages/core/admin-ui/src/components/forms/GeneralTab.tsx:341
+msgid "Sender and subject of the confirmation mail, the spam folder, what to do about a typo, and a link to the inbox for large mail providers."
+msgstr "Expéditeur et objet de l’e-mail de confirmation, le dossier de spam, que faire en cas de faute de frappe et un lien vers la boîte de réception pour les grands fournisseurs de messagerie."
+
+#: src/Migration/AvadaDeprecationNotice.php
+msgid "The Avada integration is included in Double Opt-In Pro."
+msgstr "L’intégration Avada est incluse dans Double Opt-In Pro."
+
+#: packages/core/admin-ui/src/pages/UserCreationPage.tsx
+#. translators: %1$s: add-on name ("Domain Blocklist")
+msgid "The <strong>%1$s</strong> addon is active. It rejects blocked domains before any opt-in record or confirmation mail is created, so no user is created for them either."
+msgstr "L’addon <strong>%1$s</strong> est actif. Il rejette les domaines bloqués avant la création de tout enregistrement d’opt-in ou e-mail de confirmation ; aucun utilisateur n’est donc créé pour eux."
+
+#: packages/core/admin-ui/src/pages/UserCreationPage.tsx
+msgid "Open the blocklist settings"
+msgstr "Ouvrir les réglages de la liste de blocage"
+
+#: packages/core/admin-ui/src/pages/UserCreationPage.tsx
+#. translators: %1$s: add-on name ("Domain Blocklist")
+msgid "Use the <strong>%1$s</strong> addon. It intercepts before any opt-in record or confirmation mail is created — cleaner than skipping just the user-creation step."
+msgstr "Utilisez l’addon <strong>%1$s</strong>. Il intervient avant la création de tout enregistrement d’opt-in ou e-mail de confirmation — plus propre que de simplement ignorer la création de l’utilisateur."
+
+#: packages/core/admin-ui/src/pages/UserCreationPage.tsx
+#. translators: %1$s: name of a WordPress filter hook
+msgid "For one-off custom rules, third-party code can hook into the <code>%1$s</code> filter."
+msgstr "Pour des règles personnalisées ponctuelles, du code tiers peut se brancher sur le filtre <code>%1$s</code>."

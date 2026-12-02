@@ -86,7 +86,6 @@ class OptIn {
 		$logger = Logger::getInstance();
 		$logger->debug( 'get_by_hash called', [
 			'plugin' => 'double-opt-in',
-			'hash'   => $hash,
 		] );
 
 		try {
@@ -104,7 +103,6 @@ class OptIn {
 		} catch ( \Exception $e ) {
 			$logger->error( 'Failed to get OptIn by hash', [
 				'plugin' => 'double-opt-in',
-				'hash'   => $hash,
 				'error'  => $e->getMessage(),
 			] );
 			return null;
@@ -626,7 +624,6 @@ class OptIn {
 		$this->logger->info( 'Saving OptIn', [
 			'plugin' => 'double-opt-in',
 			'id'     => $this->entity->getId(),
-			'hash'   => $this->entity->getHash(),
 		] );
 
 		try {
@@ -636,7 +633,6 @@ class OptIn {
 			$this->logger->info( 'OptIn saved successfully', [
 				'plugin' => 'double-opt-in',
 				'id'     => $this->entity->getId(),
-				'hash'   => $this->entity->getHash(),
 			] );
 
 			return true;

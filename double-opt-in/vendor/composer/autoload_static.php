@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit6fad4f0932cef61ed4bf57144f6a7495
+class ComposerStaticInit67050a0a9c64b741e6f330e144b0e1ae
 {
     public static $prefixLengthsPsr4 = array (
         'F' => 
@@ -117,7 +117,6 @@ class ComposerStaticInit6fad4f0932cef61ed4bf57144f6a7495
         'Forge12\\DoubleOptIn\\Licensing\\AddonLicenseRegistry' => __DIR__ . '/../..' . '/src/Licensing/AddonLicenseRegistry.php',
         'Forge12\\DoubleOptIn\\Licensing\\AddonLicenseRegistryInterface' => __DIR__ . '/../..' . '/src/Licensing/AddonLicenseRegistryInterface.php',
         'Forge12\\DoubleOptIn\\Migration\\AvadaDeprecationNotice' => __DIR__ . '/../..' . '/src/Migration/AvadaDeprecationNotice.php',
-        'Forge12\\DoubleOptIn\\Migration\\GrandfatherLicenseClient' => __DIR__ . '/../..' . '/src/Migration/GrandfatherLicenseClient.php',
         'Forge12\\DoubleOptIn\\Migration\\MigrationFormCompletenessSweep' => __DIR__ . '/../..' . '/src/Migration/MigrationFormCompletenessSweep.php',
         'Forge12\\DoubleOptIn\\Migration\\MigrationInterface' => __DIR__ . '/../..' . '/src/Migration/MigrationInterface.php',
         'Forge12\\DoubleOptIn\\Migration\\MigrationRegistry' => __DIR__ . '/../..' . '/src/Migration/MigrationRegistry.php',
@@ -149,9 +148,11 @@ class ComposerStaticInit6fad4f0932cef61ed4bf57144f6a7495
         'Forge12\\DoubleOptIn\\Service\\OptInLinkGenerator' => __DIR__ . '/../..' . '/src/Service/OptInLinkGenerator.php',
         'Forge12\\DoubleOptIn\\Service\\OptInMailTracker' => __DIR__ . '/../..' . '/src/Service/OptInMailTracker.php',
         'Forge12\\DoubleOptIn\\Service\\OptInValidator' => __DIR__ . '/../..' . '/src/Service/OptInValidator.php',
+        'Forge12\\DoubleOptIn\\Service\\OptOutPlaceholder' => __DIR__ . '/../..' . '/src/Service/OptOutPlaceholder.php',
         'Forge12\\DoubleOptIn\\Service\\PrivacyIntegration' => __DIR__ . '/../..' . '/src/Service/PrivacyIntegration.php',
         'Forge12\\DoubleOptIn\\Service\\RateLimiter' => __DIR__ . '/../..' . '/src/Service/RateLimiter.php',
         'Forge12\\DoubleOptIn\\Service\\ResendResult' => __DIR__ . '/../..' . '/src/Service/ResendResult.php',
+        'Forge12\\DoubleOptIn\\Service\\SameSiteUrl' => __DIR__ . '/../..' . '/src/Service/SameSiteUrl.php',
         'Forge12\\DoubleOptIn\\Service\\StuckOptInsReport' => __DIR__ . '/../..' . '/src/Service/StuckOptInsReport.php',
         'Forge12\\DoubleOptIn\\Setup\\FormDefaults' => __DIR__ . '/../..' . '/src/Setup/FormDefaults.php',
         'Forge12\\DoubleOptIn\\Setup\\FormPluginDetector' => __DIR__ . '/../..' . '/src/Setup/FormPluginDetector.php',
@@ -171,9 +172,9 @@ class ComposerStaticInit6fad4f0932cef61ed4bf57144f6a7495
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit6fad4f0932cef61ed4bf57144f6a7495::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit6fad4f0932cef61ed4bf57144f6a7495::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit6fad4f0932cef61ed4bf57144f6a7495::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit67050a0a9c64b741e6f330e144b0e1ae::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit67050a0a9c64b741e6f330e144b0e1ae::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInit67050a0a9c64b741e6f330e144b0e1ae::$classMap;
 
         }, null, ClassLoader::class);
     }

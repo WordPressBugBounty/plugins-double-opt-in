@@ -13,6 +13,7 @@ use Forge12\DoubleOptIn\EmailTemplates\PlaceholderMapper;
 use Forge12\DoubleOptIn\FollowUp\FollowUpAttempt;
 use Forge12\DoubleOptIn\FollowUp\FollowUpCoordinator;
 use Forge12\DoubleOptIn\FollowUp\FollowUpResult;
+use Forge12\DoubleOptIn\FormSettings\FormSettingsDTO;
 use Forge12\DoubleOptIn\Frontend\ErrorNotification;
 use Forge12\DoubleOptIn\Frontend\SubmitNotice;
 use Forge12\DoubleOptIn\Spam\SubmissionTrap;
@@ -332,7 +333,7 @@ class CF7Integration extends AbstractFormIntegration implements AdminPanelInterf
 		$this->lastOptInMail = null;
 		$this->sendOptInMail( $optIn, $formData, $formParameter );
 		if ( $this->lastOptInMail !== null ) {
-			$this->submitted = array( 'form_id' => (int) $formId ) + $this->lastOptInMail;
+			$this->submitted = array( 'form_id' => (int) $formId ) + $this->lastOptInMail + self::noticeSettings( $formParameter );
 		}
 
 		// Skip original mail
@@ -465,8 +466,10 @@ class CF7Integration extends AbstractFormIntegration implements AdminPanelInterf
 			return $response;
 		}
 
+		$custom = trim( (string) ( $submitted['notice_message'] ?? '' ) );
+
 		$notice = SubmitNotice::extend(
-			SubmitNotice::build( $submitted['email'], $submitted['sender'], $submitted['subject'] ),
+			SubmitNotice::build( $submitted['email'], $submitted['sender'], $submitted['subject'], (bool) ( $submitted['notice_details'] ?? true ) ),
 			array(
 				'form_id'     => $formId,
 				'optin_id'    => (int) ( $submitted['optin_id'] ?? 0 ),
@@ -474,8 +477,13 @@ class CF7Integration extends AbstractFormIntegration implements AdminPanelInterf
 			)
 		);
 
-		// A message the site owner wrote stays; only CF7's own default is wrong.
-		if ( $form && self::isDefaultSentMessage( (string) $form->message( 'mail_sent_ok', false ) ) ) {
+		if ( $custom !== '' ) {
+			// The text set in our form settings was written for this hint
+			// on purpose, so it wins over CF7's message, default or not.
+			$response['message'] = SubmitNotice::message( $notice['masked'], $custom );
+		} elseif ( $form && self::isDefaultSentMessage( (string) $form->message( 'mail_sent_ok', false ) ) ) {
+			// A message the site owner wrote in CF7 stays; only CF7's own
+			// default is wrong.
 			$response['message'] = SubmitNotice::message( $notice['masked'] );
 		}
 
@@ -485,17 +493,69 @@ class CF7Integration extends AbstractFormIntegration implements AdminPanelInterf
 	}
 
 	/**
-	 * Whether a form's success message is still CF7's default, in English or
-	 * in the current language.
+	 * The form's settings for the hint after submitting (5.15.0): its own
+	 * text (empty = default) and whether the extra lines are shown (default on).
+	 *
+	 * @param array $formParameter From getFormParameter().
+	 *
+	 * @return array{notice_message: string, notice_details: bool}
+	 */
+	public static function noticeSettings( array $formParameter ): array {
+		return array(
+			'notice_message' => is_scalar( $formParameter['submit_notice_message'] ?? null ) ? (string) $formParameter['submit_notice_message'] : '',
+			'notice_details' => FormSettingsDTO::toBool( $formParameter['submit_notice_details'] ?? true ),
+		);
+	}
+
+	/**
+	 * CF7's default success message ("mail_sent_ok") in every language we
+	 * maintain. A form keeps the text of the language it was created in, so
+	 * after a language switch (de_DE -> de_DE_formal, ...) the stored text is
+	 * still a default, just not the current one (DOI-39).
+	 *
+	 * Taken verbatim from CF7's translations (translate.wordpress.org).
+	 */
+	private const DEFAULT_SENT_MESSAGES = array(
+		'Thank you for your message. It has been sent.',        // en_US (source).
+		'Vielen Dank für deine Nachricht. Sie wurde gesendet.', // de_DE.
+		'Vielen Dank für Ihre Nachricht. Sie wurde gesendet.',  // de_DE_formal.
+		'Merci pour votre message. Il a été envoyé.',           // fr_FR.
+	);
+
+	/**
+	 * Whether a form's success message is still CF7's default — in any
+	 * language we maintain or in the current one. Only an exact match (up to
+	 * surrounding and repeated whitespace) counts; a message the site owner
+	 * changed in any way stays theirs.
 	 */
 	public static function isDefaultSentMessage( string $message ): bool {
-		$defaults = array( 'Thank you for your message. It has been sent.' );
+		$message = self::normaliseMessage( $message );
+		if ( $message === '' ) {
+			return false;
+		}
+
+		$defaults = self::DEFAULT_SENT_MESSAGES;
 		if ( function_exists( 'wpcf7_messages' ) ) {
 			$messages   = wpcf7_messages();
 			$defaults[] = (string) ( $messages['mail_sent_ok']['default'] ?? '' );
 		}
 
-		return in_array( trim( $message ), array_filter( $defaults ), true );
+		foreach ( $defaults as $default ) {
+			if ( self::normaliseMessage( $default ) === $message ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * Trim and collapse whitespace (including non-breaking spaces) for comparing messages.
+	 */
+	private static function normaliseMessage( string $message ): string {
+		$collapsed = preg_replace( '/[\s\x{00A0}]+/u', ' ', $message );
+
+		return trim( is_string( $collapsed ) ? $collapsed : $message );
 	}
 
 	/**

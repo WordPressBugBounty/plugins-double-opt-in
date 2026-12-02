@@ -51,6 +51,12 @@ The link in the email leads to the selected confirmation page, or to the home pa
 
 Submit the form, open the confirmation email, click the link. Under **Double Opt-In → Opt-Ins** the record appears with the status **Confirmed**. The detail view shows timestamps, IP addresses, the consent text and the delivery status of the confirmation email. While testing, the sign-up limit applies: by default three sign-ups per address and five per IP per hour.
 
+An opt-in is confirmed only when the recipient clicks the link. Only that click runs the follow-up actions (form mails, webhooks, newsletter hand-over) and the "Opt-in confirmed" notification. A status reset or changed in the back end is not the recipient's consent and triggers nothing.
+
+With Contact Form 7, the plugin replaces the success message after submitting with the "Almost there …" hint. This applies only while the form's **Messages** tab still contains Contact Form 7's default text. A text you wrote yourself stays as it is; the hint about the confirmation mail then appears as a separate block below it.
+
+You set the text of the hint per form: **General** tab, section **Notice after submitting** (Contact Form 7 only). `{email}` stands for the masked address (a***@example.com); an empty field shows the default text. A text entered here also replaces a success message of your own in Contact Form 7. The **Show additional hints** switch hides the sender and subject, the spam folder hint, the typo hint and the link to the inbox.
+
 ![Opt-in list](images/en/optins.png)
 
 ![Opt-in detail with the delivery status "Could not be sent"](images/en/optin-mail-failed.png)

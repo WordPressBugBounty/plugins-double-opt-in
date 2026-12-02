@@ -58,39 +58,35 @@ class HealthServiceProvider implements BootableProviderInterface {
 	public function boot( Container $container ): void {
 		$registry = $container->get( HealthCheckRegistry::class );
 
-		$optInsUrl = admin_url( 'admin.php?page=f12-doi-admin' );
+		// The table checks carry translated labels. boot() runs on
+		// plugins_loaded; translating there triggers WordPress' "translation
+		// loading … triggered too early" notice, which WordPress 7.2 raises
+		// on every site and which, displayed, breaks the login (DOI-43).
+		// Same pattern as FollowUpServiceProvider.
+		add_action(
+			'init',
+			static function () use ( $registry ) {
+				$optInsUrl = admin_url( 'admin.php?page=f12-doi-admin' );
+				$tables    = array(
+					'f12_doi_table_optin'      => array( 'f12_cf7_doubleoptin', __( 'Opt-in records', 'double-opt-in' ) ),
+					'f12_doi_table_categories' => array( 'f12_cf7_doubleoptin_categories', __( 'Opt-in categories', 'double-opt-in' ) ),
+					'f12_doi_table_audit_log'  => array( 'f12_cf7_doubleoptin_audit_log', __( 'Consent audit log', 'double-opt-in' ) ),
+				);
 
-		$registry->register(
-			new DatabaseTableHealthCheck(
-				'f12_doi_table_optin',
-				'core',
-				'f12_cf7_doubleoptin',
-				__( 'Opt-in records', 'double-opt-in' ),
-				__( 'Open Double Opt-In', 'double-opt-in' ),
-				$optInsUrl
-			)
-		);
-
-		$registry->register(
-			new DatabaseTableHealthCheck(
-				'f12_doi_table_categories',
-				'core',
-				'f12_cf7_doubleoptin_categories',
-				__( 'Opt-in categories', 'double-opt-in' ),
-				__( 'Open Double Opt-In', 'double-opt-in' ),
-				$optInsUrl
-			)
-		);
-
-		$registry->register(
-			new DatabaseTableHealthCheck(
-				'f12_doi_table_audit_log',
-				'core',
-				'f12_cf7_doubleoptin_audit_log',
-				__( 'Consent audit log', 'double-opt-in' ),
-				__( 'Open Double Opt-In', 'double-opt-in' ),
-				$optInsUrl
-			)
+				foreach ( $tables as $id => $table ) {
+					$registry->register(
+						new DatabaseTableHealthCheck(
+							$id,
+							'core',
+							$table[0],
+							$table[1],
+							__( 'Open Double Opt-In', 'double-opt-in' ),
+							$optInsUrl
+						)
+					);
+				}
+			},
+			5
 		);
 
 		// Not a table check: this one asks whether the forms' consent

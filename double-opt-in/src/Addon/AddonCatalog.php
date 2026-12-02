@@ -39,7 +39,7 @@ final class AddonCatalog {
 	 * are intentionally absent — they are internal license markers,
 	 * not user-facing addons.
 	 *
-	 * @return array<string, array{name:string,description:string,pluginFile:string,bundleMember:bool}>
+	 * @return array<string, array{id:string,name:string,description:string,pluginFile:string,bundleMember:bool}>
 	 */
 	public static function entries(): array {
 		$entry = static function ( string $id, string $name, string $description, bool $bundleMember = true ): array {

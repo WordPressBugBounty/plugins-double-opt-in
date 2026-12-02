@@ -126,7 +126,6 @@ namespace forge12\contactform7\CF7DoubleOptIn {
 					'plugin' => 'double-opt-in',
 					'class'  => __CLASS__,
 					'method' => __METHOD__,
-					'hash'   => $hash,
 				] );
 
 				$OptIn = OptIn::get_by_hash( $hash );
@@ -136,7 +135,6 @@ namespace forge12\contactform7\CF7DoubleOptIn {
 						'plugin' => 'double-opt-in',
 						'class'  => __CLASS__,
 						'method' => __METHOD__,
-						'hash'   => $hash,
 					] );
 
 					ob_start();
@@ -156,11 +154,7 @@ namespace forge12\contactform7\CF7DoubleOptIn {
 					'plugin' => 'double-opt-in',
 					'class'  => __CLASS__,
 					'method' => __METHOD__,
-					'optin'  => [
-						'id'    => $OptIn->get_id(),
-						'hash'  => $OptIn->get_hash(),
-						'email' => $OptIn->get_email(),
-					],
+					'optin_id' => $OptIn->get_id(),
 				] );
 
 				$formfields = maybe_unserialize( $OptIn->get_content() );

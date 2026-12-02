@@ -35,6 +35,14 @@ On update, active forms are checked for completeness and incomplete ones are pau
 
 ![Message when the checkbox is missing](images/en/consent-required.png)
 
+## "Almost there …" does not appear after submitting
+
+The plugin replaces only Contact Form 7's default text. If the form's **Messages** tab holds a text of your own under "Sender's message was sent successfully" (for example "Thank you for your registration!"), it stays. The hint about the confirmation mail still appears as a separate block below it.
+
+- To get "Almost there …": enter Contact Form 7's default text ("Thank you for your message. It has been sent.") and save. Do not clear the field, or the message stays empty.
+- Or word your own text so that it fits double opt-in, such as "Please confirm your sign-up using the link in the email."
+- Or set the text in the form settings: **General** tab → **Notice after submitting**. It then applies whatever the **Messages** tab holds.
+
 ## The confirmation link does not work
 
 | Message | Cause |

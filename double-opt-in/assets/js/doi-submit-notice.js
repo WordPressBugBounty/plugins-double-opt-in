@@ -118,6 +118,12 @@
 			}
 		});
 
+		// Details switched off in the form settings and no add-on action:
+		// nothing to show under the message.
+		if (!box.firstChild) {
+			return;
+		}
+
 		var output = form.querySelector('.wpcf7-response-output');
 		if (output && output.parentNode) {
 			output.parentNode.insertBefore(box, output.nextSibling);

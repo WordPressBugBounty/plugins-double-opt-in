@@ -147,6 +147,17 @@ class FormSettingsValidator {
 			? $this->sanitizeFieldName( (string) ( $data['consentField'] ?? $data['consent_field'] ) )
 			: '';
 
+		// The hint after submitting (CF7): plain text only, line breaks
+		// kept. A missing switch means "on" so older callers do not turn
+		// the details off by leaving the key out.
+		$dto->submitNoticeMessage = isset( $data['submitNoticeMessage'] ) || isset( $data['submit_notice_message'] )
+			? sanitize_textarea_field( (string) ( $data['submitNoticeMessage'] ?? $data['submit_notice_message'] ) )
+			: '';
+
+		$dto->submitNoticeDetails = isset( $data['submitNoticeDetails'] ) || isset( $data['submit_notice_details'] )
+			? FormSettingsDTO::toBool( $data['submitNoticeDetails'] ?? $data['submit_notice_details'] )
+			: true;
+
 		// Field-mapping (placeholder-tag → form-field-name) for the
 		// Mapping tab. Sanitize each key + value to text-safe strings
 		// since both end up in the email body / database meta.

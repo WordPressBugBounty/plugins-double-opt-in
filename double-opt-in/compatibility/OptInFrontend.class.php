@@ -12,6 +12,7 @@ use Forge12\DoubleOptIn\Events\Lifecycle\OptInCreatedEvent;
 use Forge12\DoubleOptIn\Frontend\ErrorNotification;
 use Forge12\DoubleOptIn\Integration\FormIntegrationRegistry;
 use Forge12\DoubleOptIn\Integration\OptInError;
+use Forge12\DoubleOptIn\Service\OptOutPlaceholder;
 use Forge12\DoubleOptIn\Service\RateLimiter;
 use Forge12\Shared\Logger;
 use Forge12\Shared\LoggerInterface;
@@ -390,11 +391,11 @@ abstract class OptInFrontend {
 	 */
 	protected function updateOptInByHash( string $hash, int $value, ?OptIn $OptIn = null ): int {
 		$this->get_logger()->debug( 'updateOptInByHash called', [
-			'plugin' => 'double-opt-in',
-			'class'  => __CLASS__,
-			'method' => __METHOD__,
-			'hash'   => $hash,
-			'value'  => $value,
+			'plugin'   => 'double-opt-in',
+			'class'    => __CLASS__,
+			'method'   => __METHOD__,
+			'optin_id' => $OptIn ? $OptIn->get_id() : null,
+			'value'    => $value,
 		] );
 
 		$OptIn = $OptIn ?? OptIn::get_by_hash( $hash );
@@ -402,7 +403,6 @@ abstract class OptInFrontend {
 		if ( ! $OptIn ) {
 			$this->get_logger()->warning( 'No OptIn found for hash', [
 				'plugin' => 'double-opt-in',
-				'hash'   => $hash,
 			] );
 			return 0;
 		}
@@ -410,7 +410,6 @@ abstract class OptInFrontend {
 		if ( $OptIn->is_confirmed() ) {
 			$this->get_logger()->info( 'OptIn already confirmed, skipping update', [
 				'plugin'   => 'double-opt-in',
-				'hash'     => $hash,
 				'optin_id' => $OptIn->get_id(),
 			] );
 
@@ -438,14 +437,12 @@ abstract class OptInFrontend {
 
 			$this->get_logger()->info( 'OptIn updated successfully', [
 				'plugin'   => 'double-opt-in',
-				'hash'     => $hash,
 				'optin_id' => $OptIn->get_id(),
 			] );
 			do_action( 'f12_cf7_doubleoptin_after_confirm', $hash, $OptIn );
 		} else {
 			$this->get_logger()->error( 'Failed to update OptIn', [
 				'plugin'   => 'double-opt-in',
-				'hash'     => $hash,
 				'optin_id' => $OptIn->get_id(),
 			] );
 		}
@@ -489,9 +486,11 @@ abstract class OptInFrontend {
 			'doubleoptin_form_time'    => wp_date( get_option( 'time_format' ) ),
 			'doubleoptin_form_email'   => get_option( 'admin_email' ),
 			'doubleoptinlink'          => $OptIn->get_link_optin( $parameter ),
-			'doubleoptoutlink'         => $OptIn->get_link_optout(),
 			'doubleoptin_privacy_url'  => $this->getPrivacyPolicyUrl(),
 		];
+
+		// Every spelling of the opt-out link, not only the short one (DOI-6).
+		$body = OptOutPlaceholder::replace( $body, (string) $OptIn->get_link_optout() );
 
 
 		foreach ( $placeholder as $key => $value ) {
@@ -591,7 +590,6 @@ abstract class OptInFrontend {
 		if ( null == $OptIn ) {
 			$this->get_logger()->warning( 'OptIn not found for hash', [
 				'plugin' => 'double-opt-in',
-				'hash'   => $hash,
 			] );
 			$this->setValidationStatus( 'not_found' );
 			return false;
@@ -603,7 +601,6 @@ abstract class OptInFrontend {
 		if ( ! $OptIn->isType( $this->type ) ) {
 			$this->get_logger()->warning( 'OptIn type mismatch', [
 				'plugin'   => 'double-opt-in',
-				'hash'     => $hash,
 				'type'     => $this->type,
 				'optin_id' => $OptIn->get_id(),
 			] );
@@ -612,7 +609,6 @@ abstract class OptInFrontend {
 
 		$this->get_logger()->debug( 'OptIn type found', [
 			'plugin'   => 'double-opt-in',
-			'hash'     => $hash,
 			'type'     => $this->type,
 			'optin_id' => $OptIn->get_id(),
 		] );
@@ -625,7 +621,6 @@ abstract class OptInFrontend {
 		if ( $expiryHours > 0 && ( time() - (int) $OptIn->get_createtime() ) > ( $expiryHours * 3600 ) ) {
 			$this->get_logger()->info( 'OptIn token expired', [
 				'plugin'       => 'double-opt-in',
-				'hash'         => $hash,
 				'optin_id'     => $OptIn->get_id(),
 				'expiry_hours' => $expiryHours,
 			] );
@@ -640,7 +635,6 @@ abstract class OptInFrontend {
 		if ( $OptIn->is_confirmed() ) {
 			$this->get_logger()->info( 'OptIn already confirmed', [
 				'plugin'   => 'double-opt-in',
-				'hash'     => $hash,
 				'optin_id' => $OptIn->get_id(),
 			] );
 			do_action( 'f12_cf7_doubleoptin_already_confirmed', $hash, $OptIn );
@@ -672,7 +666,6 @@ abstract class OptInFrontend {
 		if ( $this->updateOptInByHash( $hash, 1, $OptIn ) <= 0 ) {
 			$this->get_logger()->info( 'OptIn update failed', [
 				'plugin'   => 'double-opt-in',
-				'hash'     => $hash,
 				'optin_id' => $OptIn->get_id(),
 			] );
 			return false;
@@ -1239,7 +1232,6 @@ abstract class OptInFrontend {
 				'plugin' => 'double-opt-in',
 				'class'  => __CLASS__,
 				'method' => __METHOD__,
-				'hash'   => $hash,
 			] );
 			return;
 		}
@@ -1269,10 +1261,10 @@ abstract class OptInFrontend {
 		 */
 		if ( empty( $files ) ) {
 			$this->get_logger()->debug( 'No files found in OptIn, skipping removal', [
-				'plugin' => 'double-opt-in',
-				'class'  => __CLASS__,
-				'method' => __METHOD__,
-				'hash'   => $hash,
+				'plugin'   => 'double-opt-in',
+				'class'    => __CLASS__,
+				'method'   => __METHOD__,
+				'optin_id' => $OptIn->get_id(),
 			] );
 			return;
 		}
@@ -1414,7 +1406,6 @@ abstract class OptInFrontend {
 				$this->get_logger()->debug( 'OptInConfirmedEvent dispatched', [
 					'plugin'   => 'double-opt-in',
 					'optin_id' => $optIn->get_id(),
-					'hash'     => $hash,
 				] );
 			}
 		} catch ( \Exception $e ) {
