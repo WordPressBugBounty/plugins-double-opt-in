@@ -177,6 +177,7 @@ class EmailTemplateRepository {
 		}
 
 		$data = array(
+			/* translators: %s: title of the duplicated email template. */
 			'title'         => sprintf( __( '%s (Copy)', 'double-opt-in' ), $template['title'] ),
 			'html'          => $template['html'],
 			'status'        => 'draft',
@@ -273,9 +274,9 @@ class EmailTemplateRepository {
 			'title'         => $post->post_title,
 			'html'          => $post->post_content,
 			'status'        => $post->post_status,
-			'blocks_json'   => $blocks_json ?: '[]',
-			'global_styles' => $global_styles ?: '{}',
-			'thumbnail'     => $thumbnail ?: '',
+			'blocks_json'   => $blocks_json ? $blocks_json : '[]',
+			'global_styles' => $global_styles ? $global_styles : '{}',
+			'thumbnail'     => $thumbnail ? $thumbnail : '',
 			'created_at'    => $post->post_date,
 			'updated_at'    => $post->post_modified,
 		);

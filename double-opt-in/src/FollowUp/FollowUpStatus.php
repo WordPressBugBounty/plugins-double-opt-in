@@ -99,7 +99,7 @@ final class FollowUpStatus {
 		$has = array_fill_keys( self::all(), 0 );
 		foreach ( $statuses as $status ) {
 			if ( isset( $has[ $status ] ) ) {
-				$has[ $status ]++;
+				++$has[ $status ];
 			}
 		}
 

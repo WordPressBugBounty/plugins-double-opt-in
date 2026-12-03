@@ -160,8 +160,10 @@ final class StaleConsentFieldCheck implements HealthCheckInterface {
 
 				try {
 					// The field the form really uses: its own, or the one its subscription group suggests.
-					$own   = (string) ( $settings->getSettings( $formId )->consentField ?? '' );
-					$field = (string) ( FormConfigInheritance::apply( array( 'consent_field' => $own ), $formId )['consent_field'] ?? '' );
+					// The integration picks store and group: Gravity Forms form 7 is not post 7 (DOI-7).
+					$identifier = $integration->getIdentifier();
+					$own        = (string) ( $settings->getSettings( $formId, $identifier )->consentField ?? '' );
+					$field      = (string) ( FormConfigInheritance::apply( array( 'consent_field' => $own ), $formId, $identifier )['consent_field'] ?? '' );
 					if ( $field === '' ) {
 						continue;
 					}

@@ -81,6 +81,7 @@ class EmailTemplateIntegration {
 
 		foreach ( $customTemplates as $template ) {
 			$templates[ 'custom_' . $template['id'] ] = sprintf(
+				/* translators: %s: custom email template title. */
 				__( '%s (Custom)', 'double-opt-in' ),
 				$template['title']
 			);
@@ -177,8 +178,10 @@ class EmailTemplateIntegration {
 		}
 
 		// Generate HTML from blocks
-		$blocks       = json_decode( $template['blocks_json'], true ) ?: array();
-		$globalStyles = json_decode( $template['global_styles'], true ) ?: array();
+		$blocks       = json_decode( $template['blocks_json'], true );
+		$blocks       = $blocks ? $blocks : array();
+		$globalStyles = json_decode( $template['global_styles'], true );
+		$globalStyles = $globalStyles ? $globalStyles : array();
 
 		$html = $this->htmlGenerator->generate( $blocks, $globalStyles );
 
@@ -218,10 +221,16 @@ class EmailTemplateIntegration {
 		}
 
 		// Generate HTML from blocks
-		$blocks       = json_decode( $template['blocks_json'], true ) ?: array();
-		$globalStyles = json_decode( $template['global_styles'], true ) ?: array();
+		$blocks       = json_decode( $template['blocks_json'], true );
+		$blocks       = $blocks ? $blocks : array();
+		$globalStyles = json_decode( $template['global_styles'], true );
+		$globalStyles = $globalStyles ? $globalStyles : array();
 
-		return $this->htmlGenerator->generate( $blocks, $globalStyles );
+		// The form's subject becomes the document title; its placeholders are
+		// replaced together with the body's afterwards.
+		$subject = isset( $parameter['subject'] ) && is_string( $parameter['subject'] ) ? $parameter['subject'] : '';
+
+		return $this->htmlGenerator->generate( $blocks, $globalStyles, $subject );
 	}
 
 	/**
@@ -310,11 +319,11 @@ class EmailTemplateIntegration {
 		);
 		?>
 		<div class="custom-templates-section">
-			<h4><?php _e( 'Custom Templates', 'double-opt-in' ); ?></h4>
+			<h4><?php esc_html_e( 'Custom Templates', 'double-opt-in' ); ?></h4>
 			<p style="margin-bottom: 15px; color: #666; font-size: 12px;">
-				<?php _e( 'Or select a custom template from the Email Editor:', 'double-opt-in' ); ?>
+				<?php esc_html_e( 'Or select a custom template from the Email Editor:', 'double-opt-in' ); ?>
 				<a href="<?php echo esc_url( admin_url( 'admin.php?page=f12-doi-admin#/email-templates' ) ); ?>" target="_blank">
-					<?php _e( 'Manage Templates', 'double-opt-in' ); ?> →
+					<?php esc_html_e( 'Manage Templates', 'double-opt-in' ); ?> →
 				</a>
 			</p>
 			<div class="preview">

@@ -14,9 +14,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-final class NullSubscriptionGroupResolver implements SubscriptionGroupResolverInterface {
+final class NullSubscriptionGroupResolver implements IntegrationAwareGroupResolverInterface {
 
 	public function groupForForm( int $formId, string $formRef = '' ): ?SubscriptionGroup {
+		return null;
+	}
+
+	public function groupForFormOf( string $integration, int $formId, string $formRef = '' ): ?SubscriptionGroup {
 		return null;
 	}
 

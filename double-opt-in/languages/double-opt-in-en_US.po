@@ -4942,3 +4942,165 @@ msgstr "The consent text and the consent field stay with each form. They record 
 
 msgid "1 form"
 msgstr "1 form"
+
+#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx
+msgid "This template still uses the English preset text."
+msgstr "This template still uses the English preset text."
+
+#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx
+msgid "Use translated version"
+msgstr "Use translated version"
+
+#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx
+msgid "Use translated version?"
+msgstr "Use translated version?"
+
+#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx
+msgid "The text of this template is replaced by the translated preset text. Before that, the current version is saved as a draft copy with \"(Original)\" in its name. Colors, images and links stay as they are."
+msgstr "The text of this template is replaced by the translated preset text. Before that, the current version is saved as a draft copy with \"(Original)\" in its name. Colors, images and links stay as they are."
+
+#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx
+msgid "Applying..."
+msgstr "Applying..."
+
+#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx
+msgid "Translated text applied. The previous version was kept as a draft."
+msgstr "Translated text applied. The previous version was kept as a draft."
+
+#: packages/core/src/Health/LegacyOptOutLinksHealthCheck.php:63
+msgid "Opt-out links from before version 5.16"
+msgstr "Opt-out links from before version 5.16"
+
+#: packages/core/src/Health/LegacyOptOutLinksHealthCheck.php:74
+msgid "Old opt-out links are switched off"
+msgstr "Old opt-out links are switched off"
+
+#: packages/core/src/Health/LegacyOptOutLinksHealthCheck.php:75
+msgid "Opt-out links from mails sent before version 5.16 are no longer accepted. Only the opt-out links of newer mails work."
+msgstr "Opt-out links from mails sent before version 5.16 are no longer accepted. Only the opt-out links of newer mails work."
+
+#: packages/core/src/Health/LegacyOptOutLinksHealthCheck.php:85
+msgid "No records with old opt-out links"
+msgstr "No records with old opt-out links"
+
+#: packages/core/src/Health/LegacyOptOutLinksHealthCheck.php:86
+msgid "Every opt-out link uses its own opt-out token, separate from the confirmation link."
+msgstr "Every opt-out link uses its own opt-out token, separate from the confirmation link."
+
+#: packages/core/src/Health/LegacyOptOutLinksHealthCheck.php:98
+msgid "Mails sent before version 5.16 contain opt-out links that use the confirmation code. For these records they still work, so people can withdraw their consent with the mails they already have. They cannot be used to opt in again. Newer mails use a separate opt-out token. Developers can switch the old links off with the filter f12_doi_accept_legacy_optout_hash."
+msgstr "Mails sent before version 5.16 contain opt-out links that use the confirmation code. For these records they still work, so people can withdraw their consent with the mails they already have. They cannot be used to opt in again. Newer mails use a separate opt-out token. Developers can switch the old links off with the filter f12_doi_accept_legacy_optout_hash."
+
+#: packages/core/src/Service/PrivacyIntegration.php:164
+msgid "Integration"
+msgstr "Integration"
+
+#: packages/core/src/Health/LegacyOptOutLinksHealthCheck.php:95
+#. translators: %1$d: number of opt-in records
+msgid "%1$d record with old opt-out links"
+msgid_plural "%1$d records with old opt-out links"
+msgstr[0] "%1$d record with old opt-out links"
+msgstr[1] "%1$d records with old opt-out links"
+
+#: packages/core/admin-ui/src/components/ui/breadcrumb.tsx
+msgid "Breadcrumb"
+msgstr "Breadcrumb"
+
+#: packages/core/admin-ui/src/components/ui/breadcrumb.tsx
+msgid "More"
+msgstr "More"
+
+#: packages/core/admin-ui/src/components/ui/carousel.tsx
+msgid "Previous slide"
+msgstr "Previous slide"
+
+#: packages/core/admin-ui/src/components/ui/carousel.tsx
+msgid "Next slide"
+msgstr "Next slide"
+
+#: packages/core/admin-ui/src/components/ui/pagination.tsx
+msgid "Pagination"
+msgstr "Pagination"
+
+#: packages/core/admin-ui/src/components/ui/pagination.tsx
+msgid "Go to previous page"
+msgstr "Go to previous page"
+
+#: packages/core/admin-ui/src/components/ui/pagination.tsx
+msgid "Previous"
+msgstr "Previous"
+
+#: packages/core/admin-ui/src/components/ui/pagination.tsx
+msgid "Go to next page"
+msgstr "Go to next page"
+
+#: packages/core/admin-ui/src/components/ui/pagination.tsx
+msgid "More pages"
+msgstr "More pages"
+
+#: packages/core/admin-ui/src/components/ui/sidebar.tsx
+msgid "Toggle Sidebar"
+msgstr "Toggle Sidebar"
+#: packages/core/src/Addon/AddonCatalog.php
+msgid "Brevo"
+msgstr "Brevo"
+
+#: packages/core/src/Addon/AddonCatalog.php
+msgid "Adds confirmed opt-ins to a Brevo list per form or subscription group, with field mapping and retries. Unsubscribes are synchronised, the consent proof stays in WordPress."
+msgstr "Adds confirmed opt-ins to a Brevo list per form or subscription group, with field mapping and retries. Unsubscribes are synchronised, the consent proof stays in WordPress."
+
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx
+msgid "Subscription group"
+msgstr "Subscription group"
+
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx
+msgid "One sign-up per subscription group (all forms of the group)."
+msgstr "One sign-up per subscription group (all forms of the group)."
+
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx
+msgid "Set to 0 to disable. Deleted opt-ins can no longer serve as proof of consent. Choose a period that covers the whole time you send to these addresses."
+msgstr "Set to 0 to disable. Deleted opt-ins can no longer serve as proof of consent. Choose a period that covers the whole time you send to these addresses."
+
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx
+msgid "Set to 0 to disable."
+msgstr "Set to 0 to disable."
+
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx
+msgid "Based on the saved settings."
+msgstr "Based on the saved settings."
+
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx
+msgid "Automatic cleanup is disabled. No opt-ins are deleted."
+msgstr "Automatic cleanup is disabled. No opt-ins are deleted."
+
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx
+msgid "Next cleanup would not delete any opt-ins."
+msgstr "Next cleanup would not delete any opt-ins."
+
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx
+msgid "%1$d confirmed opt-in"
+msgid_plural "%1$d confirmed opt-ins"
+msgstr[0] "%1$d confirmed opt-in"
+msgstr[1] "%1$d confirmed opt-ins"
+
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx
+msgid "%1$d unconfirmed opt-in"
+msgid_plural "%1$d unconfirmed opt-ins"
+msgstr[0] "%1$d unconfirmed opt-in"
+msgstr[1] "%1$d unconfirmed opt-ins"
+
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx
+msgid "Next cleanup would delete %1$s and %2$s."
+msgstr "Next cleanup would delete %1$s and %2$s."
+
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx
+msgid "Next cleanup would delete %1$s."
+msgstr "Next cleanup would delete %1$s."
+
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx
+msgid "Unconfirmed opt-ins are not deleted automatically."
+msgstr "Unconfirmed opt-ins are not deleted automatically."
+
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx
+msgid "Confirmed opt-ins are not deleted automatically."
+msgstr "Confirmed opt-ins are not deleted automatically."

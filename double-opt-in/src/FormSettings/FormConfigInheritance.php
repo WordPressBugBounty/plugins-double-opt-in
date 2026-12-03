@@ -67,13 +67,14 @@ final class FormConfigInheritance {
 	);
 
 	/**
-	 * @param array<string, mixed> $params  The form's own settings (raw).
-	 * @param int                  $formId  The form's id (for Elementor: the page).
+	 * @param array<string, mixed> $params      The form's own settings (raw).
+	 * @param int                  $formId      The form's id (for Elementor: the page).
+	 * @param string               $integration The integration identifier (since 5.16.0); empty = any.
 	 *
 	 * @return array<string, mixed> The settings the form actually runs with.
 	 */
-	public static function apply( array $params, int $formId ): array {
-		$group = self::sourceGroup( $formId );
+	public static function apply( array $params, int $formId, string $integration = '' ): array {
+		$group = self::sourceGroup( $formId, $integration );
 		if ( null === $group ) {
 			return $params;
 		}
@@ -102,11 +103,14 @@ final class FormConfigInheritance {
 		 *
 		 * @since 5.14.0
 		 *
-		 * @param array<string, mixed> $params  The effective settings.
-		 * @param int                  $formId  The form's id.
-		 * @param SubscriptionGroup    $group   The group they came from.
+		 * @param array<string, mixed> $params      The effective settings.
+		 * @param int                  $formId      The form's id.
+		 * @param SubscriptionGroup    $group       The group they came from.
+		 * @param string               $integration The form's integration identifier, '' when the
+		 *                                          caller did not name one (since 5.16.0; register
+		 *                                          the callback with 4 accepted args to receive it).
 		 */
-		return (array) apply_filters( 'f12_doi_form_config_inherited', $params, $formId, $group );
+		return (array) apply_filters( 'f12_doi_form_config_inherited', $params, $formId, $group, $integration );
 	}
 
 	/**
@@ -116,12 +120,13 @@ final class FormConfigInheritance {
 	 * form itself holds every value. A member whose subject, text and template
 	 * come from the group is complete.
 	 *
-	 * @param FormSettingsDTO $dto    The settings being checked (not modified).
-	 * @param int             $formId The form's id.
+	 * @param FormSettingsDTO $dto         The settings being checked (not modified).
+	 * @param int             $formId      The form's id.
+	 * @param string          $integration The integration identifier (since 5.16.0); empty = any.
 	 *
 	 * @return array<int, string> See {@see FormSettingsDTO::getMissingRequiredFields()}.
 	 */
-	public static function missingRequiredFields( FormSettingsDTO $dto, int $formId ): array {
+	public static function missingRequiredFields( FormSettingsDTO $dto, int $formId, string $integration = '' ): array {
 		$effective = self::apply(
 			array(
 				'recipient' => $dto->recipient,
@@ -129,7 +134,8 @@ final class FormConfigInheritance {
 				'body'      => $dto->body,
 				'template'  => $dto->template,
 			),
-			$formId
+			$formId,
+			$integration
 		);
 
 		$check            = clone $dto;
@@ -174,15 +180,16 @@ final class FormConfigInheritance {
 	 * Returns an empty array when the form has no settings and no group, like
 	 * `get_post_meta( …, true )` does for a missing value.
 	 *
-	 * @param int $formId The form's id.
+	 * @param int    $formId      The form's id.
+	 * @param string $integration The integration identifier (since 5.16.0). Picks the
+	 *                            settings store; empty = post meta, as before.
 	 *
 	 * @return array<string, mixed>
 	 */
-	public static function effective( int $formId ): array {
-		$stored = get_post_meta( $formId, FormSettingsService::META_KEY, true );
-		$stored = is_array( $stored ) ? $stored : array();
+	public static function effective( int $formId, string $integration = '' ): array {
+		$stored = FormSettingsService::storeFor( $integration )->read( $formId );
 
-		return self::apply( $stored, $formId );
+		return self::apply( $stored, $formId, $integration );
 	}
 
 	/**
@@ -193,8 +200,15 @@ final class FormConfigInheritance {
 	 * So a member counts for the whole id, whichever widget (`form_ref`) it
 	 * names; otherwise two forms on one page would run with different settings
 	 * depending on which code path asks.
+	 *
+	 * With an integration (since 5.16.0) a member that names a different
+	 * integration does not count: Gravity Forms form 7 is not CF7 form 7
+	 * (DOI-7). A member or a caller without one matches by id, as before.
+	 *
+	 * @param int    $formId      The form's id.
+	 * @param string $integration The integration identifier; empty = any.
 	 */
-	public static function sourceGroup( int $formId ): ?SubscriptionGroup {
+	public static function sourceGroup( int $formId, string $integration = '' ): ?SubscriptionGroup {
 		if ( $formId <= 0 ) {
 			return null;
 		}
@@ -204,13 +218,27 @@ final class FormConfigInheritance {
 				continue;
 			}
 			foreach ( $group->getMembers() as $member ) {
-				if ( $member['form_id'] === $formId ) {
+				if ( $member['form_id'] === $formId && self::sameIntegration( $member, $integration ) ) {
 					return $group;
 				}
 			}
 		}
 
 		return null;
+	}
+
+	/**
+	 * Whether a group member belongs to the given integration. Either side
+	 * without an integration matches, which keeps the id-only behaviour for
+	 * members and records written before 5.16.
+	 *
+	 * @param array<string, mixed> $member      A member as returned by `SubscriptionGroup::getMembers()`.
+	 * @param string               $integration The integration identifier asked for.
+	 */
+	private static function sameIntegration( array $member, string $integration ): bool {
+		$own = isset( $member['integration'] ) && is_string( $member['integration'] ) ? $member['integration'] : '';
+
+		return '' === $integration || '' === $own || $own === $integration;
 	}
 
 	/**

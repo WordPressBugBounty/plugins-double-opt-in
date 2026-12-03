@@ -41,6 +41,15 @@ if ( ! defined( 'ABSPATH' ) ) {
  *    `f12_doi_completeness_sweep_affected` so the admin notice has a
  *    rendering source.
  *
+ * Post meta only, on purpose (DOI-7): the sweep ran once at the 4.5.0
+ * upgrade, when every integration — Gravity Forms included — still kept
+ * its settings in post meta. Settings stores of their own
+ * ({@see \Forge12\DoubleOptIn\FormSettings\FormSettingsStoreInterface},
+ * 5.16.0) start after it and are covered by the completeness gate in the
+ * save/toggle paths, which ask the store of the form's integration.
+ * Iterating those stores here would never run: the registry has already
+ * marked this migration as applied on every existing site.
+ *
  * Idempotency: the {@see MigrationRegistry} guarantees this `up()`
  * method runs exactly once per site via the
  * `f12_doi_applied_migrations` option. A second run would simply find
@@ -114,8 +123,8 @@ class MigrationFormCompletenessSweep implements MigrationInterface {
 			// array directly rather than re-serialising the DTO so
 			// extension-data fields contributed by addons via the
 			// f12_doi_settings_dto_* filters survive untouched.
-			$data['enable']   = 0;
-			$data['enabled']  = false;
+			$data['enable']  = 0;
+			$data['enabled'] = false;
 			update_post_meta( (int) $row->post_id, $metaKey, $data );
 
 			$affected[] = array(

@@ -34,17 +34,18 @@ class ConfirmationMailResender {
 	/** @var OptInRepositoryInterface */
 	private $repository;
 
-	/** @var callable(int):array<string, mixed> */
+	/** @var callable(int, string):array<string, mixed> */
 	private $formSettings;
 
 	/** @var DoiMailHeaders|null */
 	private $headers;
 
 	/**
-	 * @param OptInRepositoryInterface           $repository   Opt-in storage.
-	 * @param callable(int):array<string, mixed> $formSettings Form id → settings with
-	 *                                                         `subject`, `sender`, `sender_name`.
-	 * @param DoiMailHeaders|null                $headers      Marks the mail for `f12_doi_mail_headers`.
+	 * @param OptInRepositoryInterface                   $repository   Opt-in storage.
+	 * @param callable(int, string):array<string, mixed> $formSettings Form id and the record's integration
+	 *                                                                 (since 5.16.0, '' when unknown) → settings
+	 *                                                                 with `subject`, `sender`, `sender_name`.
+	 * @param DoiMailHeaders|null                        $headers      Marks the mail for `f12_doi_mail_headers`.
 	 */
 	public function __construct( OptInRepositoryInterface $repository, callable $formSettings, ?DoiMailHeaders $headers = null ) {
 		$this->repository   = $repository;
@@ -70,7 +71,8 @@ class ConfirmationMailResender {
 			return ResendResult::refused( ResendResult::NO_BODY );
 		}
 
-		$settings = (array) call_user_func( $this->formSettings, $optIn->getFormId() );
+		// The integration picks the settings store: Gravity Forms form 7 is not post 7 (DOI-7).
+		$settings = (array) call_user_func( $this->formSettings, $optIn->getFormId(), $optIn->getIntegration() );
 		$to       = $optIn->getEmail();
 		$body     = $stored;
 		$subject  = (string) ( $settings['subject'] ?? '' );

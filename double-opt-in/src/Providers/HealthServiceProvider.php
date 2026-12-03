@@ -14,6 +14,10 @@ use Forge12\DoubleOptIn\Health\DatabaseTableHealthCheck;
 use Forge12\DoubleOptIn\Health\HealthCheckRegistry;
 use Forge12\DoubleOptIn\Health\HealthRepairController;
 use Forge12\DoubleOptIn\Health\LegacyMonolithCheck;
+use Forge12\DoubleOptIn\Health\LegacyOptOutLinksHealthCheck;
+use Forge12\DoubleOptIn\Repository\OptInRepository;
+use Forge12\DoubleOptIn\Repository\OptInRepositoryInterface;
+use Forge12\DoubleOptIn\Service\OptOutTokenResolver;
 use Forge12\DoubleOptIn\Health\SiteHealthIntegration;
 use Forge12\DoubleOptIn\Health\StaleConsentFieldCheck;
 use Forge12\DoubleOptIn\Health\StaleProMarkersCheck;
@@ -104,6 +108,27 @@ class HealthServiceProvider implements BootableProviderInterface {
 
 		// Add-ons that predate the 5.8 move of editing code out of Core.
 		$registry->register( new AddonCompatibilityCheck() );
+
+		// Old opt-out links (DOI-32). Through the filter, so the registry
+		// builds it lazily; the check translates only in getLabel()/run(),
+		// which the registry calls after init, never in its constructor.
+		add_filter(
+			'f12_doi_health_checks',
+			static function ( $checks ) use ( $container ) {
+				$checks = is_array( $checks ) ? $checks : array();
+				if ( ! $container->has( OptInRepositoryInterface::class ) ) {
+					return $checks;
+				}
+				$repository = $container->get( OptInRepositoryInterface::class );
+				if ( $repository instanceof OptInRepository ) {
+					$checks[] = new LegacyOptOutLinksHealthCheck(
+						$container->get( OptOutTokenResolver::class ),
+						array( $repository, 'countUpToId' )
+					);
+				}
+				return $checks;
+			}
+		);
 
 		( new HealthRepairController() )->register();
 

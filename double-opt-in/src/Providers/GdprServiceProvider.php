@@ -13,6 +13,7 @@ use Forge12\DoubleOptIn\Container\BootableProviderInterface;
 use Forge12\DoubleOptIn\Audit\ConsentAuditListener;
 use Forge12\DoubleOptIn\Container\Container;
 use Forge12\DoubleOptIn\EventSystem\EventDispatcherInterface;
+use Forge12\DoubleOptIn\Files\FileStorage;
 use Forge12\DoubleOptIn\Repository\OptInRepositoryInterface;
 use Forge12\DoubleOptIn\Service\PrivacyIntegration;
 use Forge12\Shared\LoggerInterface;
@@ -39,7 +40,9 @@ class GdprServiceProvider implements BootableProviderInterface {
 					$c->get( LoggerInterface::class ),
 					$c->get( OptInRepositoryInterface::class ),
 					// Bound by MailStatusServiceProvider (5.8.0); resolved lazily.
-					$c->get( \Forge12\DoubleOptIn\Repository\OptInMailStatusRepository::class )
+					$c->get( \Forge12\DoubleOptIn\Repository\OptInMailStatusRepository::class ),
+					// Deletes the uploads of erased records (5.16.0).
+					new FileStorage( $c->get( LoggerInterface::class ) )
 				);
 			}
 		);

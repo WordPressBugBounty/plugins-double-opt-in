@@ -115,12 +115,12 @@ abstract class AbstractFormIntegration implements FormIntegrationInterface {
 	 *
 	 * @since 5.6.0
 	 */
-	public static function runAsReplay( callable $fn ) {
-		self::$replayDepth++;
+	public static function runAsReplay( callable $fn ) { // phpcs:ignore Universal.NamingConventions.NoReservedKeywordParameterNames.fnFound -- public API used by add-ons, renaming breaks named arguments
+		++self::$replayDepth;
 		try {
 			return $fn();
 		} finally {
-			self::$replayDepth--;
+			--self::$replayDepth;
 		}
 	}
 
@@ -156,12 +156,24 @@ abstract class AbstractFormIntegration implements FormIntegrationInterface {
 	/**
 	 * Set the last error and store it for the frontend notification system.
 	 *
+	 * @param OptInError $error       The error that occurred.
+	 * @param int        $formId      The form ID.
+	 * @param string     $integration The integration identifier (since 5.16.0), so the
+	 *                                frontend reads the error page from the right store.
+	 */
+	private static function setLastError( OptInError $error, int $formId, string $integration = '' ): void {
+		self::$lastError = $error;
+		ErrorNotification::store( $error, $formId, $integration );
+	}
+
+	/**
+	 * Set the last error of a submission to this integration's form.
+	 *
 	 * @param OptInError $error  The error that occurred.
 	 * @param int        $formId The form ID.
 	 */
-	private static function setLastError( OptInError $error, int $formId ): void {
-		self::$lastError = $error;
-		ErrorNotification::store( $error, $formId );
+	private function rememberError( OptInError $error, int $formId ): void {
+		self::setLastError( $error, $formId, $this->getIdentifier() );
 	}
 
 	/**
@@ -207,7 +219,9 @@ abstract class AbstractFormIntegration implements FormIntegrationInterface {
 	 * {@inheritdoc}
 	 */
 	public function getFormParameter( int $formId ): array {
-		return CF7DoubleOptIn::getInstance()->getParameter( $formId );
+		// The identifier picks the settings store: an integration whose forms
+		// are not posts keeps them in its own (DOI-7). Without one, post meta.
+		return CF7DoubleOptIn::getInstance()->getParameter( $formId, false, $this->getIdentifier() );
 	}
 
 	/**
@@ -251,7 +265,7 @@ abstract class AbstractFormIntegration implements FormIntegrationInterface {
 			$condition = sanitize_text_field( $parameter['conditions'] );
 
 			if ( ( $condition !== 'disable' && $condition !== 'disabled' )
-				&& ( ! isset( $_POST[ $condition ] ) || empty( $_POST[ $condition ] ) ) ) {
+				&& ( ! isset( $_POST[ $condition ] ) || empty( $_POST[ $condition ] ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- frontend form submission of the form plugin, no WP nonce; value only checked for emptiness
 				$this->getLogger()->debug(
 					'Opt-in disabled due to unmet custom condition',
 					array(
@@ -299,7 +313,7 @@ abstract class AbstractFormIntegration implements FormIntegrationInterface {
 					'form_id' => $formData->getFormId(),
 				)
 			);
-			self::setLastError(
+			$this->rememberError(
 				OptInError::fromCode( OptInError::SUBMISSION_CANCELLED, array( 'form_id' => $formData->getFormId() ) ),
 				$formData->getFormId()
 			);
@@ -323,7 +337,7 @@ abstract class AbstractFormIntegration implements FormIntegrationInterface {
 					'form_id' => $formData->getFormId(),
 				)
 			);
-			self::setLastError(
+			$this->rememberError(
 				OptInError::fromCode( OptInError::NO_RECIPIENT, array( 'form_id' => $formData->getFormId() ) ),
 				$formData->getFormId()
 			);
@@ -345,7 +359,7 @@ abstract class AbstractFormIntegration implements FormIntegrationInterface {
 				$formData->getFormId(),
 				$consentError->getContext()['consent_field'] ?? ''
 			);
-			self::setLastError( $consentError, $formData->getFormId() );
+			$this->rememberError( $consentError, $formData->getFormId() );
 			return null;
 		}
 
@@ -366,7 +380,7 @@ abstract class AbstractFormIntegration implements FormIntegrationInterface {
 				)
 			);
 			do_action( 'f12_cf7_doubleoptin_rate_limited', 'ip', $ip, $formData->getFormId() );
-			self::setLastError(
+			$this->rememberError(
 				OptInError::fromCode(
 					OptInError::RATE_LIMIT_IP,
 					array(
@@ -388,7 +402,7 @@ abstract class AbstractFormIntegration implements FormIntegrationInterface {
 				)
 			);
 			do_action( 'f12_cf7_doubleoptin_rate_limited', 'email', $recipient, $formData->getFormId() );
-			self::setLastError(
+			$this->rememberError(
 				OptInError::fromCode(
 					OptInError::RATE_LIMIT_EMAIL,
 					array(
@@ -428,7 +442,7 @@ abstract class AbstractFormIntegration implements FormIntegrationInterface {
 				)
 			);
 			do_action( 'f12_cf7_doubleoptin_recipient_invalid', $recipient, $formData->getFormId(), $errorMsg );
-			self::setLastError(
+			$this->rememberError(
 				new OptInError(
 					$errorCode,
 					! empty( $errorMsg ) ? $errorMsg : OptInError::fromCode( OptInError::RECIPIENT_INVALID )->getMessage(),
@@ -477,7 +491,7 @@ abstract class AbstractFormIntegration implements FormIntegrationInterface {
 
 		do_action( 'f12_cf7_doubleoptin_creation_failed', $formData->getFormId(), $recipient );
 
-		self::setLastError(
+		$this->rememberError(
 			OptInError::fromCode( OptInError::SAVE_FAILED, array( 'form_id' => $formData->getFormId() ) ),
 			$formData->getFormId()
 		);
@@ -730,6 +744,9 @@ abstract class AbstractFormIntegration implements FormIntegrationInterface {
 			// Instance of the form inside the form id (Elementor widget id).
 			// Integrations that cannot tell instances apart leave it empty.
 			'form_ref'        => (string) $formData->getMetaValue( 'form_ref', '' ),
+			// Which integration took the sign-up (5.16.0). The form id alone is
+			// ambiguous: Gravity Forms form 7 is not the post with id 7 (DOI-7).
+			'integration'     => $this->getIdentifier(),
 		);
 
 		/**
@@ -960,13 +977,14 @@ abstract class AbstractFormIntegration implements FormIntegrationInterface {
 			return;
 		}
 
-		$rawFiles    = (string) $optIn->get_files();
-		$decoded     = $rawFiles === '' ? array() : maybe_unserialize( $rawFiles );
-		$decoded     = is_array( $decoded ) ? $decoded : array();
-		$files       = array_values(
+		$rawFiles = (string) $optIn->get_files();
+		$decoded  = $rawFiles === '' ? array() : maybe_unserialize( $rawFiles );
+		$decoded  = is_array( $decoded ) ? $decoded : array();
+		$files    = array_values(
 			array_filter(
 				$decoded,
-				static function ( $p ) { return is_string( $p ) && $p !== ''; }
+				static function ( $p ) {
+					return is_string( $p ) && $p !== ''; }
 			)
 		);
 
@@ -1561,6 +1579,8 @@ abstract class AbstractFormIntegration implements FormIntegrationInterface {
 	 * {@inheritdoc}
 	 */
 	public function getFormEditUrl( $formId ): string {
-		return get_edit_post_link( (int) $formId, 'raw' ) ?: '';
+		$link = get_edit_post_link( (int) $formId, 'raw' );
+
+		return $link ? $link : '';
 	}
 }

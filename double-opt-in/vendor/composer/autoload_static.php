@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit67050a0a9c64b741e6f330e144b0e1ae
+class ComposerStaticInitd1140af67a7c52ee409881818a2a7581
 {
     public static $prefixLengthsPsr4 = array (
         'F' => 
@@ -31,8 +31,10 @@ class ComposerStaticInit67050a0a9c64b741e6f330e144b0e1ae
         'Forge12\\DoubleOptIn\\Admin\\AdminRestController' => __DIR__ . '/../..' . '/src/Admin/AdminRestController.php',
         'Forge12\\DoubleOptIn\\Admin\\FollowUpRestController' => __DIR__ . '/../..' . '/src/Admin/FollowUpRestController.php',
         'Forge12\\DoubleOptIn\\Admin\\FormSettingsController' => __DIR__ . '/../..' . '/src/Admin/FormSettingsController.php',
+        'Forge12\\DoubleOptIn\\Admin\\OptInsQueryFilter' => __DIR__ . '/../..' . '/src/Admin/OptInsQueryFilter.php',
         'Forge12\\DoubleOptIn\\Admin\\ResendController' => __DIR__ . '/../..' . '/src/Admin/ResendController.php',
         'Forge12\\DoubleOptIn\\Admin\\SingleConsentExportController' => __DIR__ . '/../..' . '/src/Admin/SingleConsentExportController.php',
+        'Forge12\\DoubleOptIn\\Admin\\SpaTranslations' => __DIR__ . '/../..' . '/src/Admin/SpaTranslations.php',
         'Forge12\\DoubleOptIn\\Audit\\AuditLogger' => __DIR__ . '/../..' . '/src/Audit/AuditLogger.php',
         'Forge12\\DoubleOptIn\\Audit\\ConsentAuditListener' => __DIR__ . '/../..' . '/src/Audit/ConsentAuditListener.php',
         'Forge12\\DoubleOptIn\\Bridge\\WordPressHookBridge' => __DIR__ . '/../..' . '/src/Bridge/WordPressHookBridge.php',
@@ -80,7 +82,9 @@ class ComposerStaticInit67050a0a9c64b741e6f330e144b0e1ae
         'Forge12\\DoubleOptIn\\FormSettings\\FormConfigInheritance' => __DIR__ . '/../..' . '/src/FormSettings/FormConfigInheritance.php',
         'Forge12\\DoubleOptIn\\FormSettings\\FormSettingsDTO' => __DIR__ . '/../..' . '/src/FormSettings/FormSettingsDTO.php',
         'Forge12\\DoubleOptIn\\FormSettings\\FormSettingsService' => __DIR__ . '/../..' . '/src/FormSettings/FormSettingsService.php',
+        'Forge12\\DoubleOptIn\\FormSettings\\FormSettingsStoreInterface' => __DIR__ . '/../..' . '/src/FormSettings/FormSettingsStoreInterface.php',
         'Forge12\\DoubleOptIn\\FormSettings\\FormSettingsValidator' => __DIR__ . '/../..' . '/src/FormSettings/FormSettingsValidator.php',
+        'Forge12\\DoubleOptIn\\FormSettings\\PostMetaFormSettingsStore' => __DIR__ . '/../..' . '/src/FormSettings/PostMetaFormSettingsStore.php',
         'Forge12\\DoubleOptIn\\Frontend\\ConfirmationShortcodes' => __DIR__ . '/../..' . '/src/Frontend/ConfirmationShortcodes.php',
         'Forge12\\DoubleOptIn\\Frontend\\ErrorNotification' => __DIR__ . '/../..' . '/src/Frontend/ErrorNotification.php',
         'Forge12\\DoubleOptIn\\Frontend\\SubmitNotice' => __DIR__ . '/../..' . '/src/Frontend/SubmitNotice.php',
@@ -92,6 +96,7 @@ class ComposerStaticInit67050a0a9c64b741e6f330e144b0e1ae
         'Forge12\\DoubleOptIn\\Health\\HealthRepairController' => __DIR__ . '/../..' . '/src/Health/HealthRepairController.php',
         'Forge12\\DoubleOptIn\\Health\\LegacyMonolithCheck' => __DIR__ . '/../..' . '/src/Health/LegacyMonolithCheck.php',
         'Forge12\\DoubleOptIn\\Health\\LegacyMonolithDetector' => __DIR__ . '/../..' . '/src/Health/LegacyMonolithDetector.php',
+        'Forge12\\DoubleOptIn\\Health\\LegacyOptOutLinksHealthCheck' => __DIR__ . '/../..' . '/src/Health/LegacyOptOutLinksHealthCheck.php',
         'Forge12\\DoubleOptIn\\Health\\LegacyProEnvironment' => __DIR__ . '/../..' . '/src/Health/LegacyProEnvironment.php',
         'Forge12\\DoubleOptIn\\Health\\MailFailuresHealthCheck' => __DIR__ . '/../..' . '/src/Health/MailFailuresHealthCheck.php',
         'Forge12\\DoubleOptIn\\Health\\SenderDomainCheck' => __DIR__ . '/../..' . '/src/Health/SenderDomainCheck.php',
@@ -113,12 +118,14 @@ class ComposerStaticInit67050a0a9c64b741e6f330e144b0e1ae
         'Forge12\\DoubleOptIn\\Integration\\FormIntegrationInterface' => __DIR__ . '/../..' . '/src/Integration/FormIntegrationInterface.php',
         'Forge12\\DoubleOptIn\\Integration\\FormIntegrationRegistry' => __DIR__ . '/../..' . '/src/Integration/FormIntegrationRegistry.php',
         'Forge12\\DoubleOptIn\\Integration\\OptInError' => __DIR__ . '/../..' . '/src/Integration/OptInError.php',
+        'Forge12\\DoubleOptIn\\Integration\\ProvidesFormSettingsStoreInterface' => __DIR__ . '/../..' . '/src/Integration/ProvidesFormSettingsStoreInterface.php',
         'Forge12\\DoubleOptIn\\Integration\\SubmittedContent' => __DIR__ . '/../..' . '/src/Integration/SubmittedContent.php',
         'Forge12\\DoubleOptIn\\Licensing\\AddonLicenseRegistry' => __DIR__ . '/../..' . '/src/Licensing/AddonLicenseRegistry.php',
         'Forge12\\DoubleOptIn\\Licensing\\AddonLicenseRegistryInterface' => __DIR__ . '/../..' . '/src/Licensing/AddonLicenseRegistryInterface.php',
         'Forge12\\DoubleOptIn\\Migration\\AvadaDeprecationNotice' => __DIR__ . '/../..' . '/src/Migration/AvadaDeprecationNotice.php',
         'Forge12\\DoubleOptIn\\Migration\\MigrationFormCompletenessSweep' => __DIR__ . '/../..' . '/src/Migration/MigrationFormCompletenessSweep.php',
         'Forge12\\DoubleOptIn\\Migration\\MigrationInterface' => __DIR__ . '/../..' . '/src/Migration/MigrationInterface.php',
+        'Forge12\\DoubleOptIn\\Migration\\MigrationOptInTableBackfill' => __DIR__ . '/../..' . '/src/Migration/MigrationOptInTableBackfill.php',
         'Forge12\\DoubleOptIn\\Migration\\MigrationRegistry' => __DIR__ . '/../..' . '/src/Migration/MigrationRegistry.php',
         'Forge12\\DoubleOptIn\\Providers\\AddonServiceProvider' => __DIR__ . '/../..' . '/src/Providers/AddonServiceProvider.php',
         'Forge12\\DoubleOptIn\\Providers\\AdminServiceProvider' => __DIR__ . '/../..' . '/src/Providers/AdminServiceProvider.php',
@@ -136,6 +143,7 @@ class ComposerStaticInit67050a0a9c64b741e6f330e144b0e1ae
         'Forge12\\DoubleOptIn\\Providers\\MigrationServiceProvider' => __DIR__ . '/../..' . '/src/Providers/MigrationServiceProvider.php',
         'Forge12\\DoubleOptIn\\Providers\\RepositoryServiceProvider' => __DIR__ . '/../..' . '/src/Providers/RepositoryServiceProvider.php',
         'Forge12\\DoubleOptIn\\Providers\\SetupServiceProvider' => __DIR__ . '/../..' . '/src/Providers/SetupServiceProvider.php',
+        'Forge12\\DoubleOptIn\\Repository\\ExpiredOptInCounterInterface' => __DIR__ . '/../..' . '/src/Repository/ExpiredOptInCounterInterface.php',
         'Forge12\\DoubleOptIn\\Repository\\FollowUpRepository' => __DIR__ . '/../..' . '/src/Repository/FollowUpRepository.php',
         'Forge12\\DoubleOptIn\\Repository\\FollowUpRepositoryInterface' => __DIR__ . '/../..' . '/src/Repository/FollowUpRepositoryInterface.php',
         'Forge12\\DoubleOptIn\\Repository\\FollowUpSchema' => __DIR__ . '/../..' . '/src/Repository/FollowUpSchema.php',
@@ -143,25 +151,30 @@ class ComposerStaticInit67050a0a9c64b741e6f330e144b0e1ae
         'Forge12\\DoubleOptIn\\Repository\\OptInRepository' => __DIR__ . '/../..' . '/src/Repository/OptInRepository.php',
         'Forge12\\DoubleOptIn\\Repository\\OptInRepositoryInterface' => __DIR__ . '/../..' . '/src/Repository/OptInRepositoryInterface.php',
         'Forge12\\DoubleOptIn\\Repository\\OptInStatsRepository' => __DIR__ . '/../..' . '/src/Repository/OptInStatsRepository.php',
+        'Forge12\\DoubleOptIn\\Repository\\OptOutTokenRepositoryInterface' => __DIR__ . '/../..' . '/src/Repository/OptOutTokenRepositoryInterface.php',
         'Forge12\\DoubleOptIn\\Service\\ConfirmationMailResender' => __DIR__ . '/../..' . '/src/Service/ConfirmationMailResender.php',
         'Forge12\\DoubleOptIn\\Service\\DoiMailHeaders' => __DIR__ . '/../..' . '/src/Service/DoiMailHeaders.php',
         'Forge12\\DoubleOptIn\\Service\\OptInLinkGenerator' => __DIR__ . '/../..' . '/src/Service/OptInLinkGenerator.php',
         'Forge12\\DoubleOptIn\\Service\\OptInMailTracker' => __DIR__ . '/../..' . '/src/Service/OptInMailTracker.php',
         'Forge12\\DoubleOptIn\\Service\\OptInValidator' => __DIR__ . '/../..' . '/src/Service/OptInValidator.php',
         'Forge12\\DoubleOptIn\\Service\\OptOutPlaceholder' => __DIR__ . '/../..' . '/src/Service/OptOutPlaceholder.php',
+        'Forge12\\DoubleOptIn\\Service\\OptOutTokenResolver' => __DIR__ . '/../..' . '/src/Service/OptOutTokenResolver.php',
         'Forge12\\DoubleOptIn\\Service\\PrivacyIntegration' => __DIR__ . '/../..' . '/src/Service/PrivacyIntegration.php',
         'Forge12\\DoubleOptIn\\Service\\RateLimiter' => __DIR__ . '/../..' . '/src/Service/RateLimiter.php',
         'Forge12\\DoubleOptIn\\Service\\ResendResult' => __DIR__ . '/../..' . '/src/Service/ResendResult.php',
+        'Forge12\\DoubleOptIn\\Service\\RetentionPolicy' => __DIR__ . '/../..' . '/src/Service/RetentionPolicy.php',
         'Forge12\\DoubleOptIn\\Service\\SameSiteUrl' => __DIR__ . '/../..' . '/src/Service/SameSiteUrl.php',
         'Forge12\\DoubleOptIn\\Service\\StuckOptInsReport' => __DIR__ . '/../..' . '/src/Service/StuckOptInsReport.php',
         'Forge12\\DoubleOptIn\\Setup\\FormDefaults' => __DIR__ . '/../..' . '/src/Setup/FormDefaults.php',
         'Forge12\\DoubleOptIn\\Setup\\FormPluginDetector' => __DIR__ . '/../..' . '/src/Setup/FormPluginDetector.php',
+        'Forge12\\DoubleOptIn\\Setup\\FreshInstallDefaults' => __DIR__ . '/../..' . '/src/Setup/FreshInstallDefaults.php',
         'Forge12\\DoubleOptIn\\Setup\\SetupMailComposer' => __DIR__ . '/../..' . '/src/Setup/SetupMailComposer.php',
         'Forge12\\DoubleOptIn\\Setup\\SetupRedirect' => __DIR__ . '/../..' . '/src/Setup/SetupRedirect.php',
         'Forge12\\DoubleOptIn\\Setup\\SetupRestController' => __DIR__ . '/../..' . '/src/Setup/SetupRestController.php',
         'Forge12\\DoubleOptIn\\Setup\\SetupService' => __DIR__ . '/../..' . '/src/Setup/SetupService.php',
         'Forge12\\DoubleOptIn\\Setup\\SetupState' => __DIR__ . '/../..' . '/src/Setup/SetupState.php',
         'Forge12\\DoubleOptIn\\Spam\\SubmissionTrap' => __DIR__ . '/../..' . '/src/Spam/SubmissionTrap.php',
+        'Forge12\\DoubleOptIn\\Subscription\\IntegrationAwareGroupResolverInterface' => __DIR__ . '/../..' . '/src/Subscription/IntegrationAwareGroupResolverInterface.php',
         'Forge12\\DoubleOptIn\\Subscription\\NullSubscriptionGroupResolver' => __DIR__ . '/../..' . '/src/Subscription/NullSubscriptionGroupResolver.php',
         'Forge12\\DoubleOptIn\\Subscription\\SubscriptionGroup' => __DIR__ . '/../..' . '/src/Subscription/SubscriptionGroup.php',
         'Forge12\\DoubleOptIn\\Subscription\\SubscriptionGroupResolverInterface' => __DIR__ . '/../..' . '/src/Subscription/SubscriptionGroupResolverInterface.php',
@@ -172,9 +185,9 @@ class ComposerStaticInit67050a0a9c64b741e6f330e144b0e1ae
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit67050a0a9c64b741e6f330e144b0e1ae::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit67050a0a9c64b741e6f330e144b0e1ae::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit67050a0a9c64b741e6f330e144b0e1ae::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInitd1140af67a7c52ee409881818a2a7581::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInitd1140af67a7c52ee409881818a2a7581::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInitd1140af67a7c52ee409881818a2a7581::$classMap;
 
         }, null, ClassLoader::class);
     }

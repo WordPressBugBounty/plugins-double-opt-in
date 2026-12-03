@@ -56,7 +56,7 @@ interface FormDataInterface {
 	 *
 	 * @return mixed The field value or default.
 	 */
-	public function getField( string $key, $default = null );
+	public function getField( string $key, $default = null ); // phpcs:ignore Universal.NamingConventions.NoReservedKeywordParameterNames.defaultFound -- public core contract implemented by add-ons, no signature change
 
 	/**
 	 * Check if a field exists.
@@ -89,7 +89,7 @@ interface FormDataInterface {
 	 *
 	 * @return mixed The metadata value or default.
 	 */
-	public function getMetaValue( string $key, $default = null );
+	public function getMetaValue( string $key, $default = null ); // phpcs:ignore Universal.NamingConventions.NoReservedKeywordParameterNames.defaultFound -- public core contract implemented by add-ons, no signature change
 
 	/**
 	 * Get the recipient email address.

@@ -33,8 +33,24 @@ final class FollowUpResult {
 	public const RESPONSE_EMPTY        = 'empty';
 	public const RESPONSE_NONE         = '';
 
+	/**
+	 * Upper bound for a provider's requested wait (one day). A larger
+	 * `Retry-After` is clamped, not ignored.
+	 *
+	 * @since 5.16.0
+	 */
+	public const MAX_RETRY_AFTER = 86400;
+
 	/** @var string */
 	private $status;
+
+	/**
+	 * Seconds the provider asked us to wait before the next attempt;
+	 * 0 = no preference.
+	 *
+	 * @var int
+	 */
+	private $retryAfter = 0;
 
 	/** @var string */
 	private $errorCode;
@@ -124,6 +140,31 @@ final class FollowUpResult {
 		return $copy;
 	}
 
+	/**
+	 * Copy carrying the wait a provider requested (HTTP 429/503
+	 * `Retry-After`, an API's reset header …). The coordinator schedules
+	 * the next automatic retry no earlier than this; it never shortens
+	 * the backoff and never adds retries beyond the budget.
+	 *
+	 * @param int $seconds Negative = 0, above MAX_RETRY_AFTER is clamped.
+	 *
+	 * @since 5.16.0
+	 */
+	public function withRetryAfter( int $seconds ): self {
+		$copy             = clone $this;
+		$copy->retryAfter = max( 0, min( self::MAX_RETRY_AFTER, $seconds ) );
+		return $copy;
+	}
+
+	/**
+	 * Seconds to wait before the next attempt; 0 = no preference.
+	 *
+	 * @since 5.16.0
+	 */
+	public function getRetryAfter(): int {
+		return $this->retryAfter;
+	}
+
 	public function getStatus(): string {
 		return $this->status;
 	}
@@ -164,6 +205,7 @@ final class FollowUpResult {
 			'response_kind' => $this->responseKind,
 			'entry_ref'     => $this->entryRef,
 			'evidence'      => $this->evidence,
+			'retry_after'   => $this->retryAfter,
 		);
 	}
 

@@ -94,6 +94,10 @@ if ( should_keep_data_on_uninstall() ) {
 	drop_table_categories();
 	drop_table_followup();
 	drop_table_optin();
+	// The opt-out token cut-over (5.16.0) describes the rows of the table
+	// just dropped. Kept together with the data otherwise: recomputing it
+	// later would widen the Altlink window to rows that already had tokens.
+	delete_option( 'f12_doi_optout_token_cutover_id' );
 }
 
 // Purely operational options with no value after removal. Admin-set config
@@ -106,6 +110,13 @@ delete_option( 'f12_cf7_doubleoptin_telemetry_counters' );
 // are admin-set config and stay, like f12-doi-settings.
 delete_option( 'f12_doi_setup' );
 delete_transient( 'f12_doi_setup_redirect' );
+// 5.16.0 backfill state (Forge12\DoubleOptIn\Migration\MigrationOptInTableBackfill).
+// Re-running the job after a reinstall is harmless: it skips filled rows.
+delete_option( 'f12_doi_optin_backfill_last_id' );
+delete_option( 'f12_doi_optin_backfill_done' );
+wp_clear_scheduled_hook( 'f12_doi_optin_table_backfill' );
+// Cached count of the Site Health check for old opt-out links (5.16.0).
+delete_transient( 'f12_doi_legacy_optout_links' );
 
 // The daily telemetry job is no longer scheduled, but an installation that ran
 // an older version still carries the event. Uninstalling has to take it with

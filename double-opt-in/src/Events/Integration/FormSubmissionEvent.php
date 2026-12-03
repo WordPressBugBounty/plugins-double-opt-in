@@ -155,7 +155,7 @@ class FormSubmissionEvent extends Event {
 	 *
 	 * @return mixed The field value.
 	 */
-	public function getField( string $key, $default = null ) {
+	public function getField( string $key, $default = null ) { // phpcs:ignore Universal.NamingConventions.NoReservedKeywordParameterNames.defaultFound -- public event API mirroring FormDataInterface::getField()
 		return $this->formData->getField( $key, $default );
 	}
 

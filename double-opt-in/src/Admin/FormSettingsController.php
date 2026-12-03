@@ -84,8 +84,8 @@ class FormSettingsController {
 		$this->checkCapability();
 
 		// Keep as string to support composite IDs (e.g., Elementor: "123_abc456")
-		$formId      = isset( $_POST['form_id'] ) ? sanitize_text_field( $_POST['form_id'] ) : '';
-		$integration = isset( $_POST['integration'] ) ? sanitize_text_field( $_POST['integration'] ) : '';
+		$formId      = isset( $_POST['form_id'] ) ? sanitize_text_field( $_POST['form_id'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce checked in verifyNonce() above
+		$integration = $this->postedIntegration();
 
 		if ( empty( $formId ) ) {
 			$this->sendError( __( 'Invalid form ID.', 'double-opt-in' ) );
@@ -126,7 +126,7 @@ class FormSettingsController {
 		$this->checkCapability();
 
 		// Keep as string to support composite IDs (e.g., Elementor: "123_abc456")
-		$formId = isset( $_POST['form_id'] ) ? sanitize_text_field( $_POST['form_id'] ) : '';
+		$formId = isset( $_POST['form_id'] ) ? sanitize_text_field( $_POST['form_id'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce checked in verifyNonce() above
 
 		if ( empty( $formId ) ) {
 			$this->sendError( __( 'Invalid form ID.', 'double-opt-in' ) );
@@ -135,8 +135,12 @@ class FormSettingsController {
 		// For composite IDs, extract the post ID for storage
 		$storageId = strpos( $formId, '_' ) !== false ? (int) explode( '_', $formId )[0] : (int) $formId;
 
+		// The integration picks the settings store and the subscription group:
+		// Gravity Forms form 7 is not post 7 (DOI-7).
+		$integration = $this->integrationOf( $formId );
+
 		// Parse settings from POST data
-		$settingsData = isset( $_POST['settings'] ) ? $_POST['settings'] : array();
+		$settingsData = isset( $_POST['settings'] ) ? $_POST['settings'] : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce checked in verifyNonce() above
 
 		if ( is_string( $settingsData ) ) {
 			$settingsData = json_decode( wp_unslash( $settingsData ), true );
@@ -144,7 +148,7 @@ class FormSettingsController {
 
 		// Capture current state BEFORE sanitize so we can detect
 		// enabled-state transitions for the completeness-gate (plan §2.2).
-		$oldSettings = $this->service->getSettings( $storageId );
+		$oldSettings = $this->service->getSettings( $storageId, $integration );
 		$wasEnabled  = $oldSettings->enabled;
 
 		// Sanitize and create DTO
@@ -155,7 +159,7 @@ class FormSettingsController {
 		// INCOMPLETE_CONFIG error code on the explicit enable-attempt
 		// path. Auto-disable applies on the silent-drift path (was
 		// enabled, save makes it incomplete).
-		$missingRequired = \Forge12\DoubleOptIn\FormSettings\FormConfigInheritance::missingRequiredFields( $settings, $storageId );
+		$missingRequired = \Forge12\DoubleOptIn\FormSettings\FormConfigInheritance::missingRequiredFields( $settings, $storageId, $integration );
 		$autoDisabled    = false;
 
 		if ( $settings->enabled && ! empty( $missingRequired ) ) {
@@ -194,7 +198,7 @@ class FormSettingsController {
 		}
 
 		// Validate (format-only checks remaining after completeness-gate)
-		$errors = $this->validator->validate( $settings, $storageId );
+		$errors = $this->validator->validate( $settings, $storageId, $integration );
 		if ( ! empty( $errors ) ) {
 			$this->sendError( __( 'Validation failed.', 'double-opt-in' ), $errors );
 		}
@@ -211,16 +215,10 @@ class FormSettingsController {
 		$settings = apply_filters( 'f12_doi_form_settings_before_save', $settings, $storageId, $settingsData );
 
 		// Save using the storage ID (post ID for composite IDs)
-		$result = $this->service->saveSettings( $storageId, $settings );
+		$result = $this->service->saveSettings( $storageId, $settings, $integration );
 
 		if ( ! $result ) {
 			$this->sendError( __( 'Failed to save settings.', 'double-opt-in' ) );
-		}
-
-		// Detect integration type from form ID format
-		$integration = '';
-		if ( strpos( $formId, '_' ) !== false ) {
-			$integration = 'elementor';
 		}
 
 		/**
@@ -266,34 +264,29 @@ class FormSettingsController {
 		$this->checkCapability();
 
 		// Keep as string to support composite IDs (e.g., Elementor: "123_abc456")
-		$formId = isset( $_POST['form_id'] ) ? sanitize_text_field( $_POST['form_id'] ) : '';
+		$formId = isset( $_POST['form_id'] ) ? sanitize_text_field( $_POST['form_id'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce checked in verifyNonce() above
 
 		if ( empty( $formId ) ) {
 			$this->sendError( __( 'Invalid form ID.', 'double-opt-in' ) );
 		}
 
 		// For composite IDs, extract the post ID for storage
-		$storageId = strpos( $formId, '_' ) !== false ? (int) explode( '_', $formId )[0] : (int) $formId;
+		$storageId   = strpos( $formId, '_' ) !== false ? (int) explode( '_', $formId )[0] : (int) $formId;
+		$integration = $this->integrationOf( $formId );
 
 		// Completeness-gate before toggle-to-enabled (plan §2.3).
 		// Toggling-to-disabled is always allowed; toggling-to-enabled is
 		// blocked when the config is incomplete.
-		$currentSettings = $this->service->getSettings( $storageId );
+		$currentSettings = $this->service->getSettings( $storageId, $integration );
 		if ( ! $currentSettings->enabled ) {
-			$missing = \Forge12\DoubleOptIn\FormSettings\FormConfigInheritance::missingRequiredFields( $currentSettings, $storageId );
+			$missing = \Forge12\DoubleOptIn\FormSettings\FormConfigInheritance::missingRequiredFields( $currentSettings, $storageId, $integration );
 			if ( ! empty( $missing ) ) {
 				$this->sendIncompleteConfigError( $missing );
 				return;
 			}
 		}
 
-		$newState = $this->service->toggleEnabled( $storageId );
-
-		// Detect integration type from form ID format
-		$integration = '';
-		if ( strpos( $formId, '_' ) !== false ) {
-			$integration = 'elementor';
-		}
+		$newState = $this->service->toggleEnabled( $storageId, $integration );
 
 		/**
 		 * Action fired after form DOI state has been toggled.
@@ -343,6 +336,38 @@ class FormSettingsController {
 				'forms' => $forms,
 			)
 		);
+	}
+
+	/**
+	 * The integration identifier sent with the request, '' when none.
+	 *
+	 * Callers must have verified the nonce already.
+	 *
+	 * @since 5.16.0
+	 */
+	private function postedIntegration(): string {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified in verifyNonce() before every call.
+		$raw = isset( $_POST['integration'] ) && is_string( $_POST['integration'] ) ? wp_unslash( $_POST['integration'] ) : '';
+
+		return sanitize_key( (string) $raw );
+	}
+
+	/**
+	 * The integration a form belongs to: the one the request names, else
+	 * `elementor` for a composite id (page_widget), else '' (post meta, as
+	 * before 5.16).
+	 *
+	 * @since 5.16.0
+	 *
+	 * @param string $formId The form id as sent (composite for Elementor).
+	 */
+	private function integrationOf( string $formId ): string {
+		$integration = $this->postedIntegration();
+		if ( '' === $integration && strpos( $formId, '_' ) !== false ) {
+			$integration = 'elementor';
+		}
+
+		return $integration;
 	}
 
 	/**

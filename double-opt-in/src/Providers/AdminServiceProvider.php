@@ -16,6 +16,8 @@ use Forge12\DoubleOptIn\Admin\AdminRestController;
 use Forge12\DoubleOptIn\Audit\AuditLogger;
 use Forge12\DoubleOptIn\FormSettings\FormSettingsService;
 use Forge12\DoubleOptIn\FormSettings\FormSettingsValidator;
+use Forge12\DoubleOptIn\Repository\ExpiredOptInCounterInterface;
+use Forge12\DoubleOptIn\Repository\OptInRepositoryInterface;
 use Forge12\Shared\LoggerInterface;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -37,10 +39,16 @@ class AdminServiceProvider implements BootableProviderInterface {
 		$container->singleton(
 			AdminRestController::class,
 			function ( Container $c ) {
+				// The opt-in repository also counts what the next cleanup
+				// would delete (settings preview). Optional: without it the
+				// preview reports no count.
+				$repository = $c->has( OptInRepositoryInterface::class ) ? $c->get( OptInRepositoryInterface::class ) : null;
+
 				return new AdminRestController(
 					$c->get( LoggerInterface::class ),
 					$c->get( FormSettingsService::class ),
-					$c->get( FormSettingsValidator::class )
+					$c->get( FormSettingsValidator::class ),
+					$repository instanceof ExpiredOptInCounterInterface ? $repository : null
 				);
 			}
 		);

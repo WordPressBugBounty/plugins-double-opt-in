@@ -365,6 +365,27 @@ class OptIn {
 		return $this->entity->getFormRef();
 	}
 
+	/**
+	 * Integration that stored the record (`cf7`, `gravityforms`, …); empty
+	 * for older records the backfill could not attribute.
+	 *
+	 * @since 5.16.0
+	 */
+	public function get_integration(): string {
+		return $this->entity->getIntegration();
+	}
+
+	/**
+	 * Opt-out token as stored; empty until the backfill or
+	 * OptOutTokenRepositoryInterface::ensureOptOutToken() reached the row.
+	 * Never log it.
+	 *
+	 * @since 5.16.0
+	 */
+	public function get_optout_token(): string {
+		return $this->entity->getOptOutToken();
+	}
+
 	public function is_confirmed(): bool {
 		return $this->entity->isConfirmed();
 	}
@@ -583,6 +604,14 @@ class OptIn {
 	}
 
 	public function isType( string $type ): bool {
+		// Since 5.16.0 the record names its integration (DOI-7). Trust it:
+		// a Gravity Forms id can equal the id of a CF7/WPForms/Avada post.
+		// Only rows the backfill could not attribute fall back to guessing.
+		$known = $this->entity->matchesIntegration( $type );
+		if ( $known !== null ) {
+			return $known;
+		}
+
 		$formId = $this->get_cf_form_id();
 
 		switch ( $type ) {
@@ -680,24 +709,33 @@ class OptIn {
 	/**
 	 * Get the opt-out link.
 	 *
+	 * Since 5.16.0 it carries the opt-out token, not the confirmation hash
+	 * (DOI-32); a row without a token gets one here. Only when no token can
+	 * be obtained does the old hash link remain.
+	 *
 	 * @return string
 	 */
 	public function get_link_optout(): string {
+		$token = ( new \Forge12\DoubleOptIn\Service\OptInLinkGenerator() )->optOutTokenFor( $this->entity );
+		if ( $token === '' ) {
+			$token = $this->get_hash();
+		}
+
 		$settings = CF7DoubleOptIn::getInstance()->getSettings();
 		$pageId   = (int) ( $settings['optout_page'] ?? 0 );
 
 		if ( $pageId <= 0 ) {
-			return home_url( '?optout=' . $this->get_hash() );
+			return home_url( '?optout=' . $token );
 		}
 
 		$pageUrl = get_permalink( $pageId );
 		if ( ! $pageUrl ) {
-			return home_url( '?optout=' . $this->get_hash() );
+			return home_url( '?optout=' . $token );
 		}
 
 		$separator = strpos( $pageUrl, '?' ) !== false ? '&' : '?';
 
-		return $pageUrl . $separator . 'optout=' . $this->get_hash();
+		return $pageUrl . $separator . 'optout=' . $token;
 	}
 
 	/**
@@ -810,6 +848,8 @@ class OptIn {
 			'consent_text'        => 'consent_text',
 			'consent_field'       => 'consent_field',
 			'form_ref'            => 'form_ref',
+			'integration'         => 'integration',
+			'optout_token'        => 'optout_token',
 		];
 
 		$result = [];

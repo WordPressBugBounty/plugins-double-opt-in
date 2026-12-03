@@ -10,6 +10,7 @@ namespace Forge12\DoubleOptIn\Integration;
 
 use Forge12\DoubleOptIn\Container\Container;
 use Forge12\DoubleOptIn\EmailTemplates\PlaceholderMapper;
+use Forge12\DoubleOptIn\Files\FileStorage;
 use Forge12\DoubleOptIn\FollowUp\FollowUpAttempt;
 use Forge12\DoubleOptIn\FollowUp\FollowUpCoordinator;
 use Forge12\DoubleOptIn\FollowUp\FollowUpResult;
@@ -127,6 +128,11 @@ class CF7Integration extends AbstractFormIntegration implements AdminPanelInterf
 		// attachments still sees them.
 		// File-lifecycle plan, Schritt 2c (2026-05-08).
 		add_action( 'f12_cf7_doubleoptin_after_send_default_mail', array( $this, 'cleanupPendingAfterMail' ), 20, 1 );
+
+		// Uploads of an opt-in that is deleted before its confirmation
+		// mail carried them (retention cron, admin delete, hash path) go
+		// with the record (5.16.0).
+		add_action( 'f12_doi_optin_pre_delete', array( $this, 'cleanupOnOptInDelete' ), 10, 1 );
 
 		// Admin hooks
 		$this->registerAdminHooks();
@@ -765,7 +771,7 @@ class CF7Integration extends AbstractFormIntegration implements AdminPanelInterf
 			return FollowUpResult::failedPermanent( 'payload_missing' );
 		}
 
-		$previousPost       = $_POST;
+		$previousPost       = $_POST; // phpcs:ignore WordPress.Security.NonceVerification.Missing -- snapshot of the superglobal to restore it after the replay, not processed
 		$previousOptIn      = $this->currentOptIn;
 		$this->currentOptIn = $optIn;
 		$status             = '';
@@ -809,11 +815,13 @@ class CF7Integration extends AbstractFormIntegration implements AdminPanelInterf
 	 * @return void
 	 */
 	public function handleOptInConfirmation(): void {
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- public confirmation link from the email, authorised by the opt-in hash, no WP session
 		if ( ! isset( $_GET['optin'] ) ) {
 			return;
 		}
 
-		$hash = sanitize_text_field( $_GET['optin'] );
+		$hash = sanitize_text_field( wp_unslash( $_GET['optin'] ) );
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 		$this->validateOptIn( $hash );
 	}
 
@@ -943,6 +951,38 @@ class CF7Integration extends AbstractFormIntegration implements AdminPanelInterf
 	}
 
 	/**
+	 * Delete the uploads stored with an opt-in that is about to be deleted.
+	 *
+	 * Hooked on `f12_doi_optin_pre_delete`, which the retention cron, the
+	 * admin delete (single and bulk) and the hash path fire per row before
+	 * the DELETE. The `files` column holds a serialized flat list of
+	 * absolute paths in uploads/f12-doi/pending/ (FileStorage::store()).
+	 * After a confirmed hand-off it is an empty list, so this is a no-op.
+	 *
+	 * No integration check: the row carries no type, and guessing it from
+	 * the form's post type would leave the files behind once the form is
+	 * gone. Paths in the column belong to this record only, and
+	 * FileStorage::deletePaths() refuses anything outside pending/.
+	 * Idempotent — files already gone are skipped.
+	 *
+	 * @param mixed $row Row being deleted: id, hash, email, content, files, cf_form_id.
+	 *
+	 * @since 5.16.0
+	 */
+	public function cleanupOnOptInDelete( $row ): void {
+		if ( ! is_array( $row ) || ! isset( $row['files'] ) || ! is_string( $row['files'] ) || $row['files'] === '' ) {
+			return;
+		}
+
+		$paths = FileStorage::pathsFromColumn( $row['files'] );
+		if ( empty( $paths ) ) {
+			return;
+		}
+
+		( new FileStorage( $this->getLogger() ) )->deletePaths( $paths );
+	}
+
+	/**
 	 * {@inheritdoc}
 	 */
 	public function getFormFields( $formId ): array {
@@ -1043,9 +1083,9 @@ class CF7Integration extends AbstractFormIntegration implements AdminPanelInterf
 			?>
 			<div class="doi-cf7-notice" style="padding: 20px;">
 				<div style="background: #fff; border: 1px solid #c3c4c7; border-radius: 4px; padding: 20px;">
-					<h2 style="margin-top: 0;"><?php _e( 'Double Opt-In Settings', 'double-opt-in' ); ?></h2>
+					<h2 style="margin-top: 0;"><?php esc_html_e( 'Double Opt-In Settings', 'double-opt-in' ); ?></h2>
 					<p style="color: #666;">
-						<?php _e( 'Please save the contact form first before configuring Double Opt-In.', 'double-opt-in' ); ?>
+						<?php esc_html_e( 'Please save the contact form first before configuring Double Opt-In.', 'double-opt-in' ); ?>
 					</p>
 				</div>
 			</div>
@@ -1068,27 +1108,27 @@ class CF7Integration extends AbstractFormIntegration implements AdminPanelInterf
 		?>
 		<div class="doi-cf7-notice" style="padding: 20px;">
 			<div style="background: #fff; border: 1px solid #c3c4c7; border-radius: 4px; padding: 20px;">
-				<h2 style="margin-top: 0;"><?php _e( 'Double Opt-In Settings', 'double-opt-in' ); ?></h2>
+				<h2 style="margin-top: 0;"><?php esc_html_e( 'Double Opt-In Settings', 'double-opt-in' ); ?></h2>
 
 				<div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px;">
-					<span style="font-weight: 600;"><?php _e( 'Status:', 'double-opt-in' ); ?></span>
+					<span style="font-weight: 600;"><?php esc_html_e( 'Status:', 'double-opt-in' ); ?></span>
 					<?php if ( $isEnabled ) : ?>
 						<span style="display: inline-block; padding: 4px 12px; background: #d4edda; color: #155724; border-radius: 3px; font-weight: 500;">
-							<?php _e( 'Enabled', 'double-opt-in' ); ?>
+							<?php esc_html_e( 'Enabled', 'double-opt-in' ); ?>
 						</span>
 					<?php else : ?>
 						<span style="display: inline-block; padding: 4px 12px; background: #f8d7da; color: #721c24; border-radius: 3px; font-weight: 500;">
-							<?php _e( 'Disabled', 'double-opt-in' ); ?>
+							<?php esc_html_e( 'Disabled', 'double-opt-in' ); ?>
 						</span>
 					<?php endif; ?>
 				</div>
 
 				<p style="color: #666; margin-bottom: 20px;">
-					<?php _e( 'Double Opt-In settings are now managed centrally. Use the button below to configure this form.', 'double-opt-in' ); ?>
+					<?php esc_html_e( 'Double Opt-In settings are now managed centrally. Use the button below to configure this form.', 'double-opt-in' ); ?>
 				</p>
 
 				<a href="<?php echo esc_url( $centralUrl ); ?>" class="button button-primary" target="_blank">
-					<?php _e( 'Configure Double Opt-In', 'double-opt-in' ); ?>
+					<?php esc_html_e( 'Configure Double Opt-In', 'double-opt-in' ); ?>
 				</a>
 			</div>
 		</div>

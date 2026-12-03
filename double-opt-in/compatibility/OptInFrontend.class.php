@@ -91,7 +91,9 @@ abstract class OptInFrontend {
 	 */
 	protected function storeCreationError( OptInError $error, int $formId ): void {
 		$this->lastCreationError = $error;
-		ErrorNotification::store( $error, $formId );
+		// The type is the integration identifier (cf7, avada, …): the error
+		// page is read from that integration's settings (DOI-7, 5.16.0).
+		ErrorNotification::store( $error, $formId, sanitize_key( (string) $this->type ) );
 	}
 
 	/**

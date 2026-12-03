@@ -1,6 +1,6 @@
 <?php
 
-namespace forge12\contactform7\CF7DoubleOptIn {
+namespace forge12\contactform7\CF7DoubleOptIn { // phpcs:ignore Universal.Namespaces.DisallowCurlyBraceSyntax.Forbidden -- legacy file, converting means re-indenting the whole class
 
 	use Forge12\Shared\Logger;
 	use Forge12\Shared\LoggerInterface;
@@ -15,7 +15,7 @@ namespace forge12\contactform7\CF7DoubleOptIn {
 	 * Description: This plugin allows you to add a double OptIn System to your Contact Form 7 & Avada Forms.
 	 * Text Domain: double-opt-in
 	 * Domain Path: /languages
-	 * Version: 5.15.0
+	 * Version: 5.16.0
 	 * Requires at least: 6.0
 	 * Requires PHP: 7.4
 	 * Author: Forge12 Interactive GmbH
@@ -57,7 +57,7 @@ namespace forge12\contactform7\CF7DoubleOptIn {
 	}
 
 	if ( ! defined( 'FORGE12_OPTIN_VERSION' ) ) {
-		define( 'FORGE12_OPTIN_VERSION', '5.15.0' );
+		define( 'FORGE12_OPTIN_VERSION', '5.16.0' );
 	}
 
 	// Addon API version — semver-independent from the plugin's marketing
@@ -83,8 +83,14 @@ namespace forge12\contactform7\CF7DoubleOptIn {
 	// OptInMailStatusRepository::countFailedBetween(). Opt-Out and Reminder use them
 	// only when they exist (class_exists), so their requirement does not change;
 	// the Welle-2 add-ons that build on them require ^4.6.
+	//
+	// 4.7.0 (additive): Repository\OptOutTokenRepositoryInterface,
+	// Service\OptOutTokenResolver, Entity\OptIn::getOptOutToken(),
+	// OptIn::get_optout_token(), filter f12_doi_accept_legacy_optout_hash
+	// (DOI-32), plus the integration column (DOI-7). Opt-Out gates on
+	// interface_exists(), so its requirement does not change.
 	if ( ! defined( 'F12_DOI_CORE_API_VERSION' ) ) {
-		define( 'F12_DOI_CORE_API_VERSION', '4.6.0' );
+		define( 'F12_DOI_CORE_API_VERSION', '4.7.0' );
 	}
 	if ( ! defined( 'FORGE12_OPTIN_SLUG' ) ) {
 		define( 'FORGE12_OPTIN_SLUG', 'f12-cf7-doubleoptin' );
@@ -178,7 +184,7 @@ namespace forge12\contactform7\CF7DoubleOptIn {
 		 * @return CF7DoubleOptIn The singleton instance.
 		 */
 		public static function getInstance() {
-			if ( self::$_instance == null ) {
+			if ( self::$_instance === null ) {
 				self::$_instance = new self();
 			}
 
@@ -205,9 +211,15 @@ namespace forge12\contactform7\CF7DoubleOptIn {
 		 *      @type int       $category   The Category the OptIns will be assigned to.
 		 * }
 		 * @formatter:on
+		 *
+		 * @param bool   $raw         True = what is stored on the form, without its subscription group.
+		 * @param string $integration The integration identifier (since 5.16.0). Picks the settings
+		 *                            store: an integration whose forms are not posts keeps them in
+		 *                            its own store (DOI-7). Empty, unknown or without a store of its
+		 *                            own = post meta, as before.
 		 */
-		public function getParameter( $postID, $raw = false ) {
-			$parameter = $this->readStoredParameter( $postID );
+		public function getParameter( $postID, $raw = false, string $integration = '' ) {
+			$parameter = $this->readStoredParameter( $postID, $integration );
 
 			if ( $raw || ! $postID ) {
 				return $parameter;
@@ -217,17 +229,18 @@ namespace forge12\contactform7\CF7DoubleOptIn {
 			// settings. The admin passes $raw to read and write what is stored
 			// on the form itself; writing back an inherited value would copy
 			// the group into the form.
-			return \Forge12\DoubleOptIn\FormSettings\FormConfigInheritance::apply( $parameter, (int) $postID );
+			return \Forge12\DoubleOptIn\FormSettings\FormConfigInheritance::apply( $parameter, (int) $postID, $integration );
 		}
 
 		/**
 		 * The settings as stored on the form, merged over the defaults.
 		 *
-		 * @param int $postID The form id.
+		 * @param int    $postID      The form id.
+		 * @param string $integration The integration identifier, '' = post meta.
 		 *
 		 * @return array
 		 */
-		private function readStoredParameter( $postID ) {
+		private function readStoredParameter( $postID, string $integration = '' ) {
 			$this->get_logger()->debug(
 				'Fetching parameters',
 				array(
@@ -268,7 +281,7 @@ namespace forge12\contactform7\CF7DoubleOptIn {
 				return $data;
 			}
 
-			$options = get_post_meta( $postID, 'f12-cf7-doubleoptin', true );
+			$options = \Forge12\DoubleOptIn\FormSettings\FormSettingsService::storeFor( $integration )->read( (int) $postID );
 
 			if ( ! $options ) {
 				$this->get_logger()->debug(
@@ -698,7 +711,7 @@ namespace forge12\contactform7\CF7DoubleOptIn {
 			$settings = $default;
 
 			if ( ! empty( $single ) ) {
-				if ( $container != null ) {
+				if ( $container != null ) { // phpcs:ignore Universal.Operators.StrictComparisons.LooseNotEqual -- intentionally loose: '' and null both mean "no container"
 					if ( isset( $settings[ $container ] ) && isset( $settings[ $container ][ $single ] ) ) {
 						$this->get_logger()->debug(
 							'Returning single setting from container',

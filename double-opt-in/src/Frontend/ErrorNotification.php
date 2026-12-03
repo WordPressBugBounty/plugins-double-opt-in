@@ -68,12 +68,15 @@ class ErrorNotification {
 	/**
 	 * Store an OptInError for later retrieval by the frontend.
 	 *
-	 * @param OptInError $error  The error to store.
-	 * @param int        $formId The form ID that caused the error.
+	 * @param OptInError $error       The error to store.
+	 * @param int        $formId      The form ID that caused the error.
+	 * @param string     $integration The form's integration identifier (since 5.16.0), so the
+	 *                                error page is read from that integration's settings.
+	 *                                Empty = post meta, as before.
 	 *
 	 * @return void
 	 */
-	public static function store( OptInError $error, int $formId ): void {
+	public static function store( OptInError $error, int $formId, string $integration = '' ): void {
 		$key = self::getTransientKey();
 
 		set_transient(
@@ -82,6 +85,7 @@ class ErrorNotification {
 				'code'              => $error->getCode(),
 				'message'           => $error->getMessage(),
 				'form_id'           => $formId,
+				'integration'       => sanitize_key( $integration ),
 				'time'              => time(),
 				'hide_confirmation' => $error->shouldShowToVisitor( $formId ),
 			),
@@ -204,7 +208,11 @@ class ErrorNotification {
 
 		// Add redirect URL if configured for this form
 		if ( ! empty( $data['form_id'] ) ) {
-			$redirectUrl = self::getErrorRedirectUrl( (int) $data['form_id'], $data['code'] );
+			$redirectUrl = self::getErrorRedirectUrl(
+				(int) $data['form_id'],
+				$data['code'],
+				isset( $data['integration'] ) && is_string( $data['integration'] ) ? $data['integration'] : ''
+			);
 			if ( $redirectUrl ) {
 				$response['redirect_url'] = $redirectUrl;
 			}
@@ -259,14 +267,16 @@ class ErrorNotification {
 	 * Looks up the form's error_page setting from post_meta and builds
 	 * a redirect URL with the error code as a query parameter.
 	 *
-	 * @param int    $formId    The form post ID.
-	 * @param string $errorCode The error code (e.g. 'rate_limit_ip').
+	 * @param int    $formId      The form post ID.
+	 * @param string $errorCode   The error code (e.g. 'rate_limit_ip').
+	 * @param string $integration The form's integration identifier (since 5.16.0), '' = post meta.
 	 *
 	 * @return string The redirect URL, or empty string if not configured.
 	 */
-	private static function getErrorRedirectUrl( int $formId, string $errorCode ): string {
+	private static function getErrorRedirectUrl( int $formId, string $errorCode, string $integration = '' ): string {
 		// Effective, not stored: a form in a subscription group sends its visitors to the group's error page.
-		$meta = FormConfigInheritance::effective( $formId );
+		// The integration picks the settings store (DOI-7: Gravity Forms form 7 is not post 7).
+		$meta = FormConfigInheritance::effective( $formId, $integration );
 
 		if ( empty( $meta ) ) {
 			return '';

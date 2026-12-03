@@ -15,7 +15,7 @@ msgstr ""
 msgid " — that placeholder is replaced by the actual confirmation URL at send time. Pick a custom template above to bypass this field and edit the body visually instead."
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:765
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:864
 msgid " (%s total)"
 msgstr ""
 
@@ -37,7 +37,7 @@ msgstr ""
 msgid ", no protocol, no wildcards. Submissions to"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:459
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:493
 msgid ": stricter — any prior attempt blocks. Use \"all\" to suppress double-submit bots."
 msgstr ""
 
@@ -45,7 +45,7 @@ msgstr ""
 msgid ": useful for GDPR subject-access requests — exports every record tied to one address."
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:457
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:491
 msgid ": users can re-submit until they confirm once."
 msgstr ""
 
@@ -65,7 +65,7 @@ msgstr ""
 msgid "(empty)"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:703
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:751
 msgid "(inherit)"
 msgstr ""
 
@@ -97,9 +97,21 @@ msgstr ""
 msgid "); if no auto-match is found they render as an empty string. System placeholders like"
 msgstr ""
 
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx:51
+msgid "%1$d confirmed opt-in"
+msgid_plural "%1$d confirmed opt-ins"
+msgstr[0] ""
+msgstr[1] ""
+
 #: packages/core/admin-ui/src/components/StuckOptInsCard.tsx:41
 msgid "%1$d of %2$d people did not click the link in the confirmation mail. The last 24 hours are not counted."
 msgstr ""
+
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx:56
+msgid "%1$d unconfirmed opt-in"
+msgid_plural "%1$d unconfirmed opt-ins"
+msgstr[0] ""
+msgstr[1] ""
 
 #: packages/core/admin-ui/src/components/StuckOptInsCard.tsx:34
 msgid "%1$d%% of the opt-ins from the last %2$d days are not confirmed"
@@ -176,7 +188,7 @@ msgstr ""
 msgid "%s is installed on this site, but its forms do not have Double Opt-In yet. The add-on adds it."
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:439
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:501
 msgid "%s opt-in(s) deleted"
 msgstr ""
 
@@ -184,7 +196,7 @@ msgstr ""
 msgid "%s requires the %s addon"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:636
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:735
 msgid "%s selected"
 msgstr ""
 
@@ -246,7 +258,7 @@ msgid "Action buttons"
 msgstr ""
 
 #: packages/core/admin-ui/src/pages/CategoriesPage.tsx:156
-#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:193
+#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:188
 #: packages/core/admin-ui/src/pages/FormsPage.tsx:269
 msgid "Actions"
 msgstr ""
@@ -299,7 +311,7 @@ msgstr ""
 msgid "Active subscribers only (confirmed AND not opted-out)."
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:586
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:627
 #: packages/core/admin-ui/src/pages/CategoriesPage.tsx:273
 #: packages/core/admin-ui/src/pages/UserCreationPage.tsx:609
 msgid "Add"
@@ -309,7 +321,7 @@ msgstr ""
 msgid "Add a form below to start configuring per-field template rules for it."
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:158
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:183
 msgid "Add at least one form to the list. Until you do, Unique Email is effectively off because mode=selected with no entries excludes every form."
 msgstr ""
 
@@ -334,14 +346,14 @@ msgstr ""
 msgid "Addon failed to register"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/AdminLayout.tsx:28
-#: packages/core/admin-ui/src/components/AdminLayout.tsx:29
-#: packages/core/admin-ui/src/components/AppSidebar.tsx:110
+#: packages/core/admin-ui/src/components/AdminLayout.tsx:31
+#: packages/core/admin-ui/src/components/AdminLayout.tsx:32
+#: packages/core/admin-ui/src/components/AppSidebar.tsx:114
 #: packages/core/admin-ui/src/pages/AddonsPage.tsx:170
 msgid "Addons"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/SettingsPage.tsx:340
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx:458
 msgid "Adds a small \"Double Opt-In by Forge12\" link on the page a subscriber lands on after confirming. Off by default."
 msgstr ""
 
@@ -369,11 +381,11 @@ msgstr ""
 msgid "After the click"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:458
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:646
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:492
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:687
 #: packages/core/admin-ui/src/pages/AuditPage.tsx:216
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:554
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:573
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:622
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:641
 msgid "All"
 msgstr ""
 
@@ -381,7 +393,7 @@ msgstr ""
 msgid "All categories"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:611
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:676
 msgid "All follow-ups"
 msgstr ""
 
@@ -389,7 +401,7 @@ msgstr ""
 msgid "All forms"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:88
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:106
 msgid "All forms (defaults apply everywhere)"
 msgstr ""
 
@@ -397,11 +409,11 @@ msgstr ""
 msgid "All forms (every confirmation creates a user)"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:551
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:592
 msgid "All forms are in scope by default with a per-form check. Add entries here to override the defaults for specific forms."
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:553
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:594
 msgid "All forms are in scope with a sitewide check — the lookup runs across the entire opt-in database. Add entries here to override the defaults for specific forms."
 msgstr ""
 
@@ -409,12 +421,12 @@ msgstr ""
 msgid "All forms are in scope. Add entries here to override the defaults for specific forms."
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:96
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:114
 #: packages/core/admin-ui/src/pages/UserCreationPage.tsx:103
 msgid "All forms EXCEPT selected (opt-out list)"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:626
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:691
 msgid "All mails"
 msgstr ""
 
@@ -422,7 +434,7 @@ msgstr ""
 msgid "All Opt-Ins"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:451
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:485
 msgid "All opt-ins (incl. unconfirmed)"
 msgstr ""
 
@@ -435,7 +447,7 @@ msgid "All statuses"
 msgstr ""
 
 #: packages/core/admin-ui/src/components/addon-settings/ConsentExportSettingsPanel.tsx:579
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:591
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:656
 msgid "All subscriptions"
 msgstr ""
 
@@ -455,12 +467,12 @@ msgstr ""
 msgid "An unexpected error interrupted the action — it may have run."
 msgstr ""
 
-#: packages/core/admin-ui/src/components/AdminLayout.tsx:22
+#: packages/core/admin-ui/src/components/AdminLayout.tsx:25
 #: packages/core/admin-ui/src/pages/DashboardPage.tsx:267
 msgid "Analytics"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/AdminLayout.tsx:26
+#: packages/core/admin-ui/src/components/AdminLayout.tsx:29
 msgid "API"
 msgstr ""
 
@@ -481,7 +493,7 @@ msgstr ""
 msgid "API settings saved."
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:430
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:464
 msgid "Applied to every form in scope. Per-form entries below can override these individually — leave an override empty to inherit."
 msgstr ""
 
@@ -493,6 +505,10 @@ msgstr ""
 msgid "applies the field map to the existing user but never changes their role (privilege guard)."
 msgstr ""
 
+#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:302
+msgid "Applying..."
+msgstr ""
+
 #: packages/core/admin-ui/src/components/forms/MappingTab.tsx:47
 msgid "are filled by the plugin itself and are not mapped here."
 msgstr ""
@@ -501,11 +517,11 @@ msgstr ""
 msgid "are rejected on exact match."
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:269
+#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:314
 msgid "Are you sure you want to delete this template? This action cannot be undone."
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:837
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:938
 msgid "Are you sure you want to permanently delete %s selected opt-in(s)? This action cannot be undone."
 msgstr ""
 
@@ -514,7 +530,7 @@ msgid "Are you sure you want to permanently delete these records? This action ca
 msgstr ""
 
 #: packages/core/admin-ui/src/pages/OptInDetailPage.tsx:711
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:810
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:911
 msgid "Are you sure you want to permanently delete this opt-in? This action cannot be undone."
 msgstr ""
 
@@ -522,19 +538,19 @@ msgstr ""
 msgid "Are you sure? This action cannot be undone."
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:170
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:195
 msgid "At submit time on any listed form, the validator looks up the email across all %d listed forms — but NOT against other forms on the site. Example: a submission on Form A is rejected if the same email already opted into Form A or Form B. Forms not in the list are completely ignored — they neither feed records into the check nor get checked themselves."
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:192
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:217
 msgid "At submit time on any non-excluded form, the validator looks up the email across all forms on the site EXCEPT the %d excluded. The excluded forms are bypassed entirely — they neither get checked nor feed records into the check."
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:149
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:174
 msgid "At submit time, the validator looks up the email across the ENTIRE opt-in database — every form, every integration. One email = one opt-in across the whole site (former Single Mail Registration behavior)."
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:117
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:135
 msgid "At submit time, the validator looks up the email in the SAME form only. The same address may opt into Form A AND Form B without conflict."
 msgstr ""
 
@@ -542,8 +558,8 @@ msgstr ""
 msgid "Attempts"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/AdminLayout.tsx:27
-#: packages/core/admin-ui/src/components/AppSidebar.tsx:54
+#: packages/core/admin-ui/src/components/AdminLayout.tsx:30
+#: packages/core/admin-ui/src/components/AppSidebar.tsx:56
 #: packages/core/admin-ui/src/pages/AuditPage.tsx:129
 msgid "Audit Log"
 msgstr ""
@@ -588,7 +604,11 @@ msgstr ""
 msgid "Auto-creation runs ONLY on the forms in the list below. The safe default — drift here from `all` would silently create users from every form."
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/SettingsPage.tsx:408
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx:38
+msgid "Automatic cleanup is disabled. No opt-ins are deleted."
+msgstr ""
+
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx:526
 msgid "Automatic reminders"
 msgstr ""
 
@@ -596,7 +616,7 @@ msgstr ""
 msgid "Automatic retries depend on WP-Cron, which only runs when the site has visitors. Use \"Retry failed actions\" to run them now."
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/SettingsPage.tsx:406
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx:524
 msgid "Available as add-ons"
 msgstr ""
 
@@ -620,6 +640,10 @@ msgstr ""
 msgid "Back to Opt-Ins"
 msgstr ""
 
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx:338
+msgid "Based on the saved settings."
+msgstr ""
+
 #: packages/core/admin-ui/src/pages/OptInDetailPage.tsx:310
 msgid "Basic Information"
 msgstr ""
@@ -632,13 +656,13 @@ msgstr ""
 msgid "Before accepting an opt-in, look up the recipient's email domain via DNS and confirm it has a working mail server (MX record, or A-record as fallback). Results are cached: 24 h for valid domains, 1 h for invalid ones. DNS lookup errors fail open — a temporary resolver outage will not block real subscribers."
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:463
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:497
 msgid "Behavior on duplicate"
 msgstr ""
 
 #: packages/core/admin-ui/src/components/addon-settings/DomainBlocklistSettingsPanel.tsx:173
 #: packages/core/admin-ui/src/components/addon-settings/MxValidatorSettingsPanel.tsx:136
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:670
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:711
 msgid "Block"
 msgstr ""
 
@@ -660,7 +684,11 @@ msgstr ""
 msgid "Body override"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:445
+#: packages/core/admin-ui/src/components/ui/breadcrumb.tsx:13
+msgid "Breadcrumb"
+msgstr ""
+
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:507
 msgid "Bulk delete failed"
 msgstr ""
 
@@ -681,11 +709,12 @@ msgstr ""
 #: packages/core/admin-ui/src/pages/CategoriesPage.tsx:289
 #: packages/core/admin-ui/src/pages/DatabasePage.tsx:223
 #: packages/core/admin-ui/src/pages/DatabasePage.tsx:257
-#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:273
+#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:296
+#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:318
 #: packages/core/admin-ui/src/pages/FormSettingsPage.tsx:334
 #: packages/core/admin-ui/src/pages/OptInDetailPage.tsx:716
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:815
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:846
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:916
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:947
 msgid "Cancel"
 msgstr ""
 
@@ -695,8 +724,8 @@ msgstr ""
 msgid "Cannot enable Double Opt-In: configuration is incomplete."
 msgstr ""
 
-#: packages/core/admin-ui/src/components/AdminLayout.tsx:18
-#: packages/core/admin-ui/src/components/AppSidebar.tsx:48
+#: packages/core/admin-ui/src/components/AdminLayout.tsx:21
+#: packages/core/admin-ui/src/components/AppSidebar.tsx:50
 #: packages/core/admin-ui/src/pages/CategoriesPage.tsx:137
 msgid "Categories"
 msgstr ""
@@ -705,10 +734,10 @@ msgstr ""
 #: packages/core/admin-ui/src/components/forms/GeneralTab.tsx:204
 #: packages/core/admin-ui/src/pages/OptInDetailPage.tsx:328
 #: packages/core/admin-ui/src/pages/OptInDetailPage.tsx:690
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:197
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:550
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:551
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:678
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:206
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:618
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:619
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:777
 msgid "Category"
 msgstr ""
 
@@ -764,7 +793,7 @@ msgstr ""
 msgid "Clear export history?"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:655
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:754
 msgid "Clear selection"
 msgstr ""
 
@@ -795,6 +824,11 @@ msgstr ""
 
 #: packages/core/admin-ui/src/pages/ApiPage.tsx:238
 msgid "Client Secret"
+msgstr ""
+
+#: packages/core/admin-ui/src/components/ui/dialog.tsx:54
+#: packages/core/admin-ui/src/components/ui/sheet.tsx:69
+msgid "Close"
 msgstr ""
 
 #: packages/core/admin-ui/src/pages/OptOutPage.tsx:183
@@ -843,7 +877,7 @@ msgstr ""
 msgid "Configure"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/SettingsPage.tsx:167
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx:259
 msgid "Configure automatic cleanup of opt-in records"
 msgstr ""
 
@@ -851,7 +885,7 @@ msgstr ""
 msgid "Configure Double Opt-In for this %s form."
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/SettingsPage.tsx:153
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx:245
 msgid "Configure global Double Opt-In settings"
 msgstr ""
 
@@ -879,7 +913,7 @@ msgstr ""
 msgid "Confirm modal — prompts"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:218
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:227
 msgid "Confirm:"
 msgstr ""
 
@@ -892,7 +926,7 @@ msgid "Confirmation email"
 msgstr ""
 
 #: packages/core/admin-ui/src/pages/OptInDetailPage.tsx:173
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:454
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:516
 msgid "Confirmation email resent"
 msgstr ""
 
@@ -901,8 +935,8 @@ msgid "Confirmation IP"
 msgstr ""
 
 #: packages/core/admin-ui/src/pages/OptInDetailPage.tsx:386
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:622
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:623
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:687
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:688
 msgid "Confirmation mail"
 msgstr ""
 
@@ -923,12 +957,12 @@ msgstr ""
 msgid "Confirmation reset — click the email link again to re-test"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:456
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:645
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:490
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:686
 #: packages/core/admin-ui/src/components/OptInStatusBadge.tsx:26
 #: packages/core/admin-ui/src/pages/DashboardPage.tsx:107
 #: packages/core/admin-ui/src/pages/DatabasePage.tsx:112
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:574
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:642
 msgid "Confirmed"
 msgstr ""
 
@@ -936,7 +970,11 @@ msgstr ""
 msgid "Confirmed (active subscribers)"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:448
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx:82
+msgid "Confirmed opt-ins are not deleted automatically."
+msgstr ""
+
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:482
 msgid "Confirmed opt-ins only"
 msgstr ""
 
@@ -989,7 +1027,7 @@ msgstr ""
 msgid "Consent Evidence"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:278
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:287
 msgid "Consent Text"
 msgstr ""
 
@@ -1054,8 +1092,8 @@ msgstr ""
 msgid "Could not regenerate the default template."
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/ReminderSettingsPanel.tsx:187
 #: packages/core/admin-ui/src/components/addon-settings/ReminderSettingsPanel.tsx:191
+#: packages/core/admin-ui/src/components/addon-settings/ReminderSettingsPanel.tsx:195
 msgid "Could not send the test reminder."
 msgstr ""
 
@@ -1079,7 +1117,7 @@ msgstr ""
 msgid "Create and publish the page “Email address confirmed”"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:179
+#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:174
 msgid "Create New"
 msgstr ""
 
@@ -1087,18 +1125,18 @@ msgstr ""
 msgid "Create one and come back here. You can also skip this step."
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:160
+#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:155
 msgid "Create Template"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:158
+#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:153
 msgid "Create your first email template"
 msgstr ""
 
 #: packages/core/admin-ui/src/pages/CategoriesPage.tsx:154
-#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:191
+#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:186
 #: packages/core/admin-ui/src/pages/OptInDetailPage.tsx:697
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:198
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:207
 msgid "Created"
 msgstr ""
 
@@ -1123,7 +1161,7 @@ msgstr ""
 
 #: packages/core/admin-ui/src/components/addon-settings/DomainBlocklistSettingsPanel.tsx:181
 #: packages/core/admin-ui/src/components/addon-settings/MxValidatorSettingsPanel.tsx:143
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:524
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:565
 msgid "Custom error message"
 msgstr ""
 
@@ -1140,18 +1178,18 @@ msgstr ""
 msgid "Dark"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/AdminLayout.tsx:15
-#: packages/core/admin-ui/src/components/AppSidebar.tsx:45
+#: packages/core/admin-ui/src/components/AdminLayout.tsx:18
+#: packages/core/admin-ui/src/components/AppSidebar.tsx:47
 #: packages/core/admin-ui/src/pages/DashboardPage.tsx:134
 msgid "Dashboard"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/SettingsPage.tsx:167
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx:259
 msgid "Data Retention"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/AdminLayout.tsx:21
-#: packages/core/admin-ui/src/components/AppSidebar.tsx:53
+#: packages/core/admin-ui/src/components/AdminLayout.tsx:24
+#: packages/core/admin-ui/src/components/AppSidebar.tsx:55
 #: packages/core/admin-ui/src/pages/DashboardPage.tsx:268
 msgid "Database"
 msgstr ""
@@ -1165,12 +1203,12 @@ msgid "Database reset successfully"
 msgstr ""
 
 #: packages/core/admin-ui/src/pages/DashboardPage.tsx:196
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:680
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:779
 msgid "Date"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/SettingsPage.tsx:187
-#: packages/core/admin-ui/src/pages/SettingsPage.tsx:216
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx:288
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx:326
 msgid "Days"
 msgstr ""
 
@@ -1214,7 +1252,7 @@ msgstr ""
 msgid "Default role"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:428
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:462
 #: packages/core/admin-ui/src/pages/UserCreationPage.tsx:431
 msgid "Default settings"
 msgstr ""
@@ -1225,31 +1263,31 @@ msgstr ""
 msgid "Default title"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/ReminderSettingsPanel.tsx:235
+#: packages/core/admin-ui/src/components/addon-settings/ReminderSettingsPanel.tsx:239
 msgid "Delay before reminder (hours)"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/ReminderSettingsPanel.tsx:252
+#: packages/core/admin-ui/src/components/addon-settings/ReminderSettingsPanel.tsx:256
 msgid "Delay is ≥ confirmation-link expiry (%dh) — the reminder may arrive after the link has already expired."
 msgstr ""
 
 #: packages/core/admin-ui/src/pages/CategoriesPage.tsx:232
 #: packages/core/admin-ui/src/pages/CategoriesPage.tsx:298
 #: packages/core/admin-ui/src/pages/DatabasePage.tsx:229
-#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:253
-#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:279
+#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:265
+#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:324
 #: packages/core/admin-ui/src/pages/OptInDetailPage.tsx:296
 #: packages/core/admin-ui/src/pages/OptInDetailPage.tsx:724
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:308
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:825
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:317
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:926
 msgid "Delete"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:857
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:958
 msgid "Delete %s"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:835
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:936
 msgid "Delete %s Opt-In(s)"
 msgstr ""
 
@@ -1270,19 +1308,19 @@ msgid "Delete failed"
 msgstr ""
 
 #: packages/core/admin-ui/src/pages/OptInDetailPage.tsx:709
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:808
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:909
 msgid "Delete Opt-In"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/SettingsPage.tsx:169
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx:262
 msgid "Delete Opt-Ins after"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:647
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:746
 msgid "Delete Selected"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:267
+#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:312
 msgid "Delete Template"
 msgstr ""
 
@@ -1290,7 +1328,7 @@ msgstr ""
 msgid "Delete this run from the audit history? The originally exported records remain in the database — this only removes the audit row."
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/SettingsPage.tsx:198
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx:300
 msgid "Delete Unconfirmed after"
 msgstr ""
 
@@ -1300,11 +1338,11 @@ msgstr ""
 
 #: packages/core/admin-ui/src/pages/CategoriesPage.tsx:298
 #: packages/core/admin-ui/src/pages/DatabasePage.tsx:229
-#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:279
+#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:324
 #: packages/core/admin-ui/src/pages/OptInDetailPage.tsx:724
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:647
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:825
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:857
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:746
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:926
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:958
 msgid "Deleting..."
 msgstr ""
 
@@ -1353,7 +1391,7 @@ msgstr ""
 msgid "Display the opt-out request form"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/SettingsPage.tsx:410
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx:528
 msgid "Disposable email blocking"
 msgstr ""
 
@@ -1394,7 +1432,7 @@ msgstr ""
 msgid "Double Opt-In cannot be enabled for this form until the following required fields are filled in:"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/AppSidebar.tsx:277
+#: packages/core/admin-ui/src/components/AppSidebar.tsx:281
 msgid "Double Opt-In for WordPress"
 msgstr ""
 
@@ -1414,7 +1452,7 @@ msgstr ""
 msgid "Download consent records as CSV or JSON for GDPR Art. 15 subject-access requests, internal audits, or migration to another system. The export covers every recorded submission, confirmation, and opt-out with timestamps, IPs, and the exact consent text presented at signup."
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:228
+#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:240
 msgid "Draft"
 msgstr ""
 
@@ -1422,15 +1460,15 @@ msgstr ""
 msgid "Drop and recreate all Double Opt-In tables. This removes all data permanently."
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/ReminderSettingsPanel.tsx:377
+#: packages/core/admin-ui/src/components/addon-settings/ReminderSettingsPanel.tsx:381
 msgid "Dummy data (no real record)"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/ReminderSettingsPanel.tsx:387
+#: packages/core/admin-ui/src/components/addon-settings/ReminderSettingsPanel.tsx:391
 msgid "Dummy mode uses safe sample values + a clearly-fake confirmation URL. Real opt-ins use their actual data so you can verify placeholder substitution end-to-end."
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:245
+#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:257
 msgid "Duplicate"
 msgstr ""
 
@@ -1443,7 +1481,7 @@ msgid "e.g. DE"
 msgstr ""
 
 #: packages/core/admin-ui/src/pages/CategoriesPage.tsx:224
-#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:236
+#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:248
 msgid "Edit"
 msgstr ""
 
@@ -1475,8 +1513,8 @@ msgstr ""
 #: packages/core/admin-ui/src/pages/DashboardPage.tsx:193
 #: packages/core/admin-ui/src/pages/FormSettingsPage.tsx:406
 #: packages/core/admin-ui/src/pages/OptInDetailPage.tsx:320
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:192
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:676
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:201
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:775
 msgid "Email"
 msgstr ""
 
@@ -1497,7 +1535,7 @@ msgstr ""
 msgid "Email content"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/SettingsPage.tsx:409
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx:527
 msgid "Email domain validation"
 msgstr ""
 
@@ -1517,15 +1555,15 @@ msgstr ""
 msgid "Email field for %s"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/ReminderSettingsPanel.tsx:275
+#: packages/core/admin-ui/src/components/addon-settings/ReminderSettingsPanel.tsx:279
 #: packages/core/admin-ui/src/components/forms/EmailTab.tsx:133
 msgid "Email template"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/AdminLayout.tsx:20
-#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:134
-#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:152
-#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:174
+#: packages/core/admin-ui/src/components/AdminLayout.tsx:23
+#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:129
+#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:147
+#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:169
 msgid "Email Templates"
 msgstr ""
 
@@ -1625,15 +1663,15 @@ msgstr ""
 msgid "Every form auto-creates EXCEPT those in the list. Symmetric to `all` with an exclusion list."
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:139
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:157
 msgid "Every form runs a per-form duplicate check on itself, except the excluded forms (which skip the check entirely)."
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:97
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:115
 msgid "Every form runs Unique Email EXCEPT those in the conditions list."
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:89
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:107
 msgid "Every form runs Unique Email with the default settings below. Use the conditions list to override single forms only."
 msgstr ""
 
@@ -1736,7 +1774,7 @@ msgstr ""
 msgid "Failed to deactivate license."
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:435
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:497
 msgid "Failed to delete %1$s of %2$s items"
 msgstr ""
 
@@ -1744,7 +1782,7 @@ msgstr ""
 msgid "Failed to delete category"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:423
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:485
 msgid "Failed to delete opt-in"
 msgstr ""
 
@@ -1764,7 +1802,7 @@ msgstr ""
 msgid "Failed to resend"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:457
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:519
 msgid "Failed to resend email"
 msgstr ""
 
@@ -1788,7 +1826,7 @@ msgstr ""
 msgid "Failed to save reminder settings."
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/SettingsPage.tsx:138
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx:212
 msgid "Failed to save settings"
 msgstr ""
 
@@ -1798,7 +1836,7 @@ msgstr ""
 msgid "Failed to save settings."
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:300
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:327
 msgid "Failed to save Unique Email settings."
 msgstr ""
 
@@ -1828,7 +1866,7 @@ msgstr ""
 msgid "Feature toggle"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/AppSidebar.tsx:271
+#: packages/core/admin-ui/src/components/AppSidebar.tsx:275
 msgid "Feedback"
 msgstr ""
 
@@ -1872,8 +1910,8 @@ msgstr ""
 #: packages/core/admin-ui/src/components/FollowUpPanel.tsx:262
 #: packages/core/admin-ui/src/pages/AuditPage.tsx:55
 #: packages/core/admin-ui/src/pages/AuditPage.tsx:209
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:607
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:608
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:672
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:673
 msgid "Follow-up actions"
 msgstr ""
 
@@ -1881,7 +1919,7 @@ msgstr ""
 msgid "Follow-up actions completed"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:612
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:677
 msgid "Follow-ups need attention"
 msgstr ""
 
@@ -1909,12 +1947,12 @@ msgstr ""
 #: packages/core/admin-ui/src/pages/DashboardPage.tsx:194
 #: packages/core/admin-ui/src/pages/OptInDetailPage.tsx:324
 #: packages/core/admin-ui/src/pages/OptInDetailPage.tsx:664
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:193
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:677
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:202
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:776
 msgid "Form"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:250
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:259
 msgid "Form Data (%s fields)"
 msgstr ""
 
@@ -1967,8 +2005,8 @@ msgstr ""
 msgid "Format"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/AdminLayout.tsx:17
-#: packages/core/admin-ui/src/components/AppSidebar.tsx:47
+#: packages/core/admin-ui/src/components/AdminLayout.tsx:20
+#: packages/core/admin-ui/src/components/AppSidebar.tsx:49
 #: packages/core/admin-ui/src/pages/SetupWizardPage.tsx:448
 #: packages/core/admin-ui/src/pages/SetupWizardPage.tsx:869
 msgid "Forms"
@@ -1982,7 +2020,7 @@ msgstr ""
 msgid "Forms to apply auto-creation to"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:544
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:585
 msgid "Forms to apply Unique Email to"
 msgstr ""
 
@@ -1990,7 +2028,7 @@ msgstr ""
 msgid "Forms to exclude from auto-creation"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:546
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:587
 msgid "Forms to exclude from Unique Email"
 msgstr ""
 
@@ -2040,8 +2078,16 @@ msgstr ""
 msgid "Global Settings"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/SettingsPage.tsx:391
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx:509
 msgid "Global settings affect all forms. Individual form settings can override some options."
+msgstr ""
+
+#: packages/core/admin-ui/src/components/ui/pagination.tsx:59
+msgid "Go to next page"
+msgstr ""
+
+#: packages/core/admin-ui/src/components/ui/pagination.tsx:51
+msgid "Go to previous page"
 msgstr ""
 
 #: packages/core/admin-ui/src/pages/DatabasePage.tsx:205
@@ -2081,7 +2127,7 @@ msgstr ""
 msgid "Hello, this email address was just entered on our site. To make sure it was really you, please confirm it with one click."
 msgstr ""
 
-#: packages/core/admin-ui/src/components/AppSidebar.tsx:55
+#: packages/core/admin-ui/src/components/AppSidebar.tsx:57
 #: packages/core/admin-ui/src/pages/HelpPage.tsx:74
 msgid "Help"
 msgstr ""
@@ -2098,7 +2144,7 @@ msgstr ""
 msgid "How Conditional Templates work"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:379
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:413
 msgid "How Unique Email applies"
 msgstr ""
 
@@ -2165,9 +2211,9 @@ msgstr ""
 msgid "Info"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:643
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:667
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:692
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:684
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:708
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:733
 #: packages/core/admin-ui/src/pages/OptOutPage.tsx:1710
 #: packages/core/admin-ui/src/pages/OptOutPage.tsx:1725
 #: packages/core/admin-ui/src/pages/OptOutPage.tsx:1749
@@ -2212,7 +2258,7 @@ msgstr ""
 msgid "IP"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:207
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:216
 msgid "IP Addresses"
 msgstr ""
 
@@ -2236,7 +2282,7 @@ msgstr ""
 msgid "JSON (pretty-printed)"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/SettingsPage.tsx:361
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx:479
 msgid "Keep data on uninstall"
 msgstr ""
 
@@ -2260,7 +2306,7 @@ msgstr ""
 msgid "Leave a field empty to use the default. Click a placeholder to add it to the field you edited last."
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:534
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:575
 msgid "Leave empty for the default text."
 msgstr ""
 
@@ -2269,8 +2315,8 @@ msgstr ""
 msgid "Leave empty to use the default text."
 msgstr ""
 
-#: packages/core/admin-ui/src/components/AdminLayout.tsx:30
-#: packages/core/admin-ui/src/components/AppSidebar.tsx:109
+#: packages/core/admin-ui/src/components/AdminLayout.tsx:33
+#: packages/core/admin-ui/src/components/AppSidebar.tsx:113
 #: packages/core/admin-ui/src/pages/DashboardPage.tsx:242
 #: packages/core/admin-ui/src/pages/LicensePage.tsx:73
 msgid "License"
@@ -2316,6 +2362,10 @@ msgstr ""
 msgid "Linked sign-ups"
 msgstr ""
 
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:706
+msgid "List"
+msgstr ""
+
 #: packages/core/admin-ui/src/pages/OptOutPage.tsx:1387
 msgid "List page labels"
 msgstr ""
@@ -2349,12 +2399,12 @@ msgstr ""
 msgid "Mail body. Must contain"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:627
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:739
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:692
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:838
 msgid "Mail failed"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:526
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:594
 msgid "Manage all opt-in records"
 msgstr ""
 
@@ -2371,8 +2421,8 @@ msgstr ""
 msgid "Manage your Double Opt-In Pro license"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:135
-#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:175
+#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:130
+#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:170
 msgid "Manage your email templates"
 msgstr ""
 
@@ -2392,11 +2442,11 @@ msgstr ""
 msgid "Mapping"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/ReminderSettingsPanel.tsx:219
+#: packages/core/admin-ui/src/components/addon-settings/ReminderSettingsPanel.tsx:223
 msgid "Master switch. When off the cron runs but skips every pending opt-in. When on the fields below take effect."
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:480
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:514
 msgid "Match scope"
 msgstr ""
 
@@ -2431,7 +2481,7 @@ msgstr ""
 msgid "mode=selected with an empty list means no form is in scope. Add at least one form below to enable."
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:192
+#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:187
 msgid "Modified"
 msgstr ""
 
@@ -2439,9 +2489,17 @@ msgstr ""
 msgid "Modify the opt-out email body before sending."
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/SettingsPage.tsx:188
-#: packages/core/admin-ui/src/pages/SettingsPage.tsx:217
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx:289
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx:327
 msgid "Months"
+msgstr ""
+
+#: packages/core/admin-ui/src/components/ui/breadcrumb.tsx:78
+msgid "More"
+msgstr ""
+
+#: packages/core/admin-ui/src/components/ui/pagination.tsx:69
+msgid "More pages"
 msgstr ""
 
 #: packages/core/admin-ui/src/components/addon-settings/MxValidatorSettingsPanel.tsx:101
@@ -2453,7 +2511,7 @@ msgid "MX validation settings saved."
 msgstr ""
 
 #: packages/core/admin-ui/src/pages/CategoriesPage.tsx:152
-#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:189
+#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:184
 msgid "Name"
 msgstr ""
 
@@ -2465,7 +2523,7 @@ msgstr ""
 msgid "Name:"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/AppSidebar.tsx:164
+#: packages/core/admin-ui/src/components/AppSidebar.tsx:168
 msgid "Navigation"
 msgstr ""
 
@@ -2477,12 +2535,30 @@ msgstr ""
 msgid "Newsletter"
 msgstr ""
 
+#: packages/core/admin-ui/src/components/ui/pagination.tsx:60
 #: packages/core/admin-ui/src/pages/SetupWizardPage.tsx:522
 msgid "Next"
 msgstr ""
 
 #: packages/core/admin-ui/src/components/FollowUpPanel.tsx:344
 msgid "Next automatic attempt: %s"
+msgstr ""
+
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx:66
+msgid "Next cleanup would delete %1$s and %2$s."
+msgstr ""
+
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx:74
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx:80
+msgid "Next cleanup would delete %1$s."
+msgstr ""
+
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx:62
+msgid "Next cleanup would not delete any opt-ins."
+msgstr ""
+
+#: packages/core/admin-ui/src/components/ui/carousel.tsx:218
+msgid "Next slide"
 msgstr ""
 
 #: packages/core/admin-ui/src/pages/AddonsPage.tsx:211
@@ -2509,7 +2585,7 @@ msgstr ""
 msgid "No events found for the selected filters."
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:181
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:206
 msgid "No exclusions are configured, so this behaves like Mode = All. Pool is the entire opt-in database."
 msgstr ""
 
@@ -2534,7 +2610,7 @@ msgid "No forms configured yet. Conditional Templates is inactive on every form.
 msgstr ""
 
 #: packages/core/admin-ui/src/components/addon-settings/ConditionalSettingsPanel.tsx:393
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:573
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:614
 #: packages/core/admin-ui/src/pages/OptOutPage.tsx:1534
 #: packages/core/admin-ui/src/pages/UserCreationPage.tsx:596
 msgid "No forms detected"
@@ -2548,7 +2624,7 @@ msgstr ""
 msgid "No forms in scope — auto user creation is currently inactive"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:594
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:635
 msgid "No forms in the list yet."
 msgstr ""
 
@@ -2560,7 +2636,7 @@ msgstr ""
 msgid "No help articles found."
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:687
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:786
 msgid "No opt-ins found"
 msgstr ""
 
@@ -2588,11 +2664,11 @@ msgstr ""
 msgid "No status recorded"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/ReminderSettingsPanel.tsx:286
+#: packages/core/admin-ui/src/components/addon-settings/ReminderSettingsPanel.tsx:290
 msgid "No templates available — click Regenerate below."
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:157
+#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:152
 msgid "No templates yet"
 msgstr ""
 
@@ -2644,7 +2720,7 @@ msgstr ""
 msgid "nothing"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/SettingsPage.tsx:311
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx:429
 msgid "Nothing is sent at the moment. If anonymous usage statistics are ever reintroduced, they will only be sent while this is switched on."
 msgstr ""
 
@@ -2688,8 +2764,13 @@ msgstr ""
 msgid "One domain per line. No"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:492
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:526
 msgid "One email = one opt-in across every form on the site (formerly Single Mail Registration)."
+msgstr ""
+
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:166
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:531
+msgid "One sign-up per subscription group (all forms of the group)."
 msgstr ""
 
 #: packages/core/admin-ui/src/pages/UserCreationPage.tsx:582
@@ -2708,11 +2789,11 @@ msgstr ""
 msgid "Only selected forms (opt-in list — default)"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:92
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:110
 msgid "Only selected forms (opt-in list)"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:533
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:574
 msgid "Only shown for"
 msgstr ""
 
@@ -2721,7 +2802,7 @@ msgstr ""
 msgid "Only shown when behaviour is set to"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:555
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:596
 msgid "Only the forms in this list run Unique Email. Each listed form checks duplicates within itself — they do not affect each other."
 msgstr ""
 
@@ -2760,12 +2841,12 @@ msgstr ""
 msgid "Opt-in deleted"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:409
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:471
 msgid "Opt-in deleted successfully"
 msgstr ""
 
 #: packages/core/admin-ui/src/pages/OptInDetailPage.tsx:247
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:178
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:187
 msgid "Opt-In Detail"
 msgstr ""
 
@@ -2777,14 +2858,14 @@ msgstr ""
 msgid "Opt-In not found."
 msgstr ""
 
-#: packages/core/admin-ui/src/components/AdminLayout.tsx:16
-#: packages/core/admin-ui/src/components/AppSidebar.tsx:46
+#: packages/core/admin-ui/src/components/AdminLayout.tsx:19
+#: packages/core/admin-ui/src/components/AppSidebar.tsx:48
 #: packages/core/admin-ui/src/pages/CategoriesPage.tsx:153
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:525
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:593
 msgid "Opt-Ins"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/AdminLayout.tsx:24
+#: packages/core/admin-ui/src/components/AdminLayout.tsx:27
 msgid "Opt-Out"
 msgstr ""
 
@@ -2828,11 +2909,11 @@ msgstr ""
 msgid "Opt-out settings saved."
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:231
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:240
 msgid "Opt-out time:"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:224
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:233
 msgid "Opt-out:"
 msgstr ""
 
@@ -2848,7 +2929,7 @@ msgstr ""
 msgid "Outcome unknown"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:651
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:692
 msgid "Override behavior"
 msgstr ""
 
@@ -2856,11 +2937,11 @@ msgstr ""
 msgid "Override duplicate policy"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:676
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:717
 msgid "Override match scope"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:700
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:748
 msgid "Override message"
 msgstr ""
 
@@ -2868,7 +2949,7 @@ msgstr ""
 msgid "Override role"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:627
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:668
 msgid "Override scope"
 msgstr ""
 
@@ -2880,13 +2961,13 @@ msgstr ""
 msgid "Overview of your Double Opt-In activity"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/AdminLayout.tsx:45
+#: packages/core/admin-ui/src/components/AdminLayout.tsx:60
 #: packages/core/admin-ui/src/pages/SetupWizardPage.tsx:364
 msgid "Page"
 msgstr ""
 
 #: packages/core/admin-ui/src/pages/AuditPage.tsx:283
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:764
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:863
 msgid "Page %1$s of %2$s"
 msgstr ""
 
@@ -2898,6 +2979,10 @@ msgstr ""
 msgid "Page that hosts the opt-out form and list — applies to every form unless overridden below. Use"
 msgstr ""
 
+#: packages/core/admin-ui/src/components/ui/pagination.tsx:11
+msgid "Pagination"
+msgstr ""
+
 #: packages/core/admin-ui/src/components/FollowUpPanel.tsx:96
 msgid "Partially successful"
 msgstr ""
@@ -2905,28 +2990,28 @@ msgstr ""
 #: packages/core/admin-ui/src/components/FollowUpPanel.tsx:75
 #: packages/core/admin-ui/src/components/OptInStatusBadge.tsx:30
 #: packages/core/admin-ui/src/pages/DashboardPage.tsx:113
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:575
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:643
 msgid "Pending"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:486
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:694
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:520
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:736
 msgid "Per form"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:116
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:134
 msgid "Per-form check on every form"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:136
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:154
 msgid "Per-form check on every form EXCEPT the %d listed"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:125
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:143
 msgid "Per-form check on the %d listed form%s"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:547
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:588
 #: packages/core/admin-ui/src/pages/OptOutPage.tsx:1520
 #: packages/core/admin-ui/src/pages/UserCreationPage.tsx:576
 msgid "Per-form overrides"
@@ -2948,7 +3033,7 @@ msgstr ""
 msgid "Pick a form and define rules that decide which email template to send based on the form's submitted field values. Forms not in this list use their normal template. Rules are evaluated by priority (lower runs first); the first matching rule wins. If no rule matches, the form's fallback template applies."
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/ReminderSettingsPanel.tsx:298
+#: packages/core/admin-ui/src/components/addon-settings/ReminderSettingsPanel.tsx:302
 msgid "Pick any custom template from the Email Designer. The"
 msgstr ""
 
@@ -2956,7 +3041,7 @@ msgstr ""
 msgid "Pick whether every confirmation creates a user, only confirmations on selected forms, or every form except the ones you exclude. The defaults below apply to forms in scope; per-form entries override."
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:381
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:415
 msgid "Pick whether Unique Email runs on every form, only the forms you select, or every form except the ones you exclude. The defaults below apply to every form that's in scope; the conditions list lets you override individual settings per form."
 msgstr ""
 
@@ -2964,7 +3049,7 @@ msgstr ""
 msgid "Pipe — |"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/ReminderSettingsPanel.tsx:300
+#: packages/core/admin-ui/src/components/addon-settings/ReminderSettingsPanel.tsx:304
 msgid "placeholder is required — it's replaced with the confirmation URL at send time."
 msgstr ""
 
@@ -2992,7 +3077,7 @@ msgstr ""
 msgid "Prerequisite missing"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/SettingsPage.tsx:363
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx:481
 msgid "Preserve opt-in records and categories if the plugin is deleted. Turn off for a full cleanup on uninstall."
 msgstr ""
 
@@ -3004,27 +3089,35 @@ msgstr ""
 msgid "Preview of the email text"
 msgstr ""
 
+#: packages/core/admin-ui/src/components/ui/pagination.tsx:53
+msgid "Previous"
+msgstr ""
+
+#: packages/core/admin-ui/src/components/ui/carousel.tsx:190
+msgid "Previous slide"
+msgstr ""
+
 #: packages/core/admin-ui/src/components/addon-settings/ConditionalSettingsPanel.tsx:610
 msgid "Prio"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/SettingsPage.tsx:411
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx:529
 msgid "Priority support"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/SettingsPage.tsx:226
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx:344
 msgid "Privacy"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/SettingsPage.tsx:226
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx:344
 msgid "Privacy policy and GDPR settings"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/SettingsPage.tsx:228
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx:346
 msgid "Privacy Policy Page"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/AppSidebar.tsx:200
+#: packages/core/admin-ui/src/components/AppSidebar.tsx:204
 #: packages/core/admin-ui/src/components/ProBadge.tsx:4
 #: packages/core/admin-ui/src/components/ProTeaser.tsx:29
 msgid "PRO"
@@ -3034,7 +3127,7 @@ msgstr ""
 msgid "Pro Active"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/AppSidebar.tsx:183
+#: packages/core/admin-ui/src/components/AppSidebar.tsx:187
 #: packages/core/admin-ui/src/pages/FormSettingsPage.tsx:415
 msgid "Pro Features"
 msgstr ""
@@ -3047,7 +3140,7 @@ msgstr ""
 msgid "Progress"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:227
+#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:239
 msgid "Published"
 msgstr ""
 
@@ -3066,19 +3159,19 @@ msgstr ""
 msgid "Rate Limit"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/SettingsPage.tsx:276
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx:394
 msgid "Rate Limit Email"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/SettingsPage.tsx:265
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx:383
 msgid "Rate Limit IP"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/SettingsPage.tsx:287
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx:405
 msgid "Rate Limit Window (Min)"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/ReminderSettingsPanel.tsx:321
+#: packages/core/admin-ui/src/components/addon-settings/ReminderSettingsPanel.tsx:325
 msgid "Re-create the default reminder template in the Email Designer. Useful if you deleted it by accident."
 msgstr ""
 
@@ -3094,7 +3187,7 @@ msgstr ""
 msgid "Recent Opt-Ins"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/ReminderSettingsPanel.tsx:351
+#: packages/core/admin-ui/src/components/addon-settings/ReminderSettingsPanel.tsx:355
 msgid "Recipient"
 msgstr ""
 
@@ -3127,11 +3220,11 @@ msgstr ""
 msgid "Records with a recorded opt-out (unsubscribed)."
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:671
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:712
 msgid "Redirect"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:474
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:508
 msgid "Redirect to page"
 msgstr ""
 
@@ -3139,11 +3232,11 @@ msgstr ""
 msgid "Refresh"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/ReminderSettingsPanel.tsx:330
+#: packages/core/admin-ui/src/components/addon-settings/ReminderSettingsPanel.tsx:334
 msgid "Regenerate default template"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:212
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:221
 msgid "Register:"
 msgstr ""
 
@@ -3159,7 +3252,7 @@ msgstr ""
 msgid "Reject opt-in submissions where the recipient's email domain matches one of the configured entries. Designed for disposable-mail services (tempmail.com, mailinator, etc.) and known spam sources. Matching is exact, case-insensitive, one domain per line."
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/ReminderSettingsPanel.tsx:201
+#: packages/core/admin-ui/src/components/addon-settings/ReminderSettingsPanel.tsx:205
 msgid "Reminder behaviour"
 msgstr ""
 
@@ -3167,7 +3260,7 @@ msgstr ""
 msgid "Reminder Sent"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:237
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:246
 msgid "Reminder sent:"
 msgstr ""
 
@@ -3183,7 +3276,7 @@ msgstr ""
 msgid "Remove form from list"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:619
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:660
 #: packages/core/admin-ui/src/pages/UserCreationPage.tsx:639
 msgid "Remove from list"
 msgstr ""
@@ -3223,7 +3316,7 @@ msgid "Required field — Double Opt-In cannot be enabled until this is filled i
 msgstr ""
 
 #: packages/core/admin-ui/src/pages/OptInDetailPage.tsx:263
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:298
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:307
 msgid "Resend Email"
 msgstr ""
 
@@ -3251,7 +3344,7 @@ msgstr ""
 msgid "Restore this run's filters"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:416
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:450
 #: packages/core/admin-ui/src/pages/UserCreationPage.tsx:419
 msgid "Resulting behavior"
 msgstr ""
@@ -3286,7 +3379,7 @@ msgstr ""
 
 #: packages/core/admin-ui/src/components/OptInStatusBadge.tsx:28
 #: packages/core/admin-ui/src/pages/DashboardPage.tsx:123
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:576
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:644
 msgid "Revoked"
 msgstr ""
 
@@ -3320,7 +3413,7 @@ msgstr ""
 msgid "Save blocklist"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/SettingsPage.tsx:157
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx:249
 msgid "Save Changes"
 msgstr ""
 
@@ -3332,7 +3425,7 @@ msgstr ""
 msgid "Save MX settings"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/ReminderSettingsPanel.tsx:314
+#: packages/core/admin-ui/src/components/addon-settings/ReminderSettingsPanel.tsx:318
 msgid "Save reminder settings"
 msgstr ""
 
@@ -3340,7 +3433,7 @@ msgstr ""
 msgid "Save settings"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:731
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:779
 msgid "Save Unique Email settings"
 msgstr ""
 
@@ -3351,20 +3444,20 @@ msgstr ""
 #: packages/core/admin-ui/src/pages/ApiPage.tsx:326
 #: packages/core/admin-ui/src/pages/FormSettingsPage.tsx:341
 #: packages/core/admin-ui/src/pages/OptOutPage.tsx:1587
-#: packages/core/admin-ui/src/pages/SettingsPage.tsx:157
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx:249
 msgid "Saving..."
 msgstr ""
 
 #: packages/core/admin-ui/src/components/addon-settings/ConsentExportSettingsPanel.tsx:422
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:438
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:472
 msgid "Scope"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:534
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:602
 msgid "Search email or hash..."
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/SettingsPage.tsx:251
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx:369
 msgid "Security"
 msgstr ""
 
@@ -3376,7 +3469,7 @@ msgstr ""
 msgid "See the add-on"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/SettingsPage.tsx:419
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx:537
 msgid "See the add-ons"
 msgstr ""
 
@@ -3385,7 +3478,7 @@ msgid "See the email editor (Pro)"
 msgstr ""
 
 #: packages/core/admin-ui/src/components/addon-settings/ConditionalSettingsPanel.tsx:388
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:568
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:609
 #: packages/core/admin-ui/src/pages/OptOutPage.tsx:1529
 #: packages/core/admin-ui/src/pages/UserCreationPage.tsx:591
 msgid "Select a form to add…"
@@ -3395,11 +3488,11 @@ msgstr ""
 msgid "Select a page..."
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/ReminderSettingsPanel.tsx:281
+#: packages/core/admin-ui/src/components/addon-settings/ReminderSettingsPanel.tsx:285
 msgid "Select a template"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:673
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:772
 msgid "Select all"
 msgstr ""
 
@@ -3415,13 +3508,13 @@ msgstr ""
 msgid "Select form field"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:706
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:805
 msgid "Select opt-in %s"
 msgstr ""
 
 #: packages/core/admin-ui/src/components/forms/GeneralTab.tsx:271
 #: packages/core/admin-ui/src/components/forms/GeneralTab.tsx:293
-#: packages/core/admin-ui/src/pages/SettingsPage.tsx:234
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx:352
 msgid "Select page"
 msgstr ""
 
@@ -3437,7 +3530,7 @@ msgstr ""
 msgid "Semicolon — ; (German/French Excel)"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/ReminderSettingsPanel.tsx:203
+#: packages/core/admin-ui/src/components/addon-settings/ReminderSettingsPanel.tsx:207
 msgid "Send a follow-up email to subscribers who haven't confirmed their opt-in within the configured delay. The send is hourly via WP-Cron — make sure your site is reachable for loopback requests."
 msgstr ""
 
@@ -3445,12 +3538,12 @@ msgstr ""
 msgid "Send me a test email"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/ReminderSettingsPanel.tsx:216
+#: packages/core/admin-ui/src/components/addon-settings/ReminderSettingsPanel.tsx:220
 msgid "Send reminder emails"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/ReminderSettingsPanel.tsx:341
-#: packages/core/admin-ui/src/components/addon-settings/ReminderSettingsPanel.tsx:405
+#: packages/core/admin-ui/src/components/addon-settings/ReminderSettingsPanel.tsx:345
+#: packages/core/admin-ui/src/components/addon-settings/ReminderSettingsPanel.tsx:409
 msgid "Send test reminder"
 msgstr ""
 
@@ -3491,7 +3584,7 @@ msgid "Sender: %1$s <%2$s>"
 msgstr ""
 
 #: packages/core/admin-ui/src/pages/OptInDetailPage.tsx:263
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:298
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:307
 msgid "Sending..."
 msgstr ""
 
@@ -3503,8 +3596,12 @@ msgstr ""
 msgid "Separate several addresses with a comma."
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/SettingsPage.tsx:194
-msgid "Set to 0 to disable. GDPR recommends regular cleanup."
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx:333
+msgid "Set to 0 to disable."
+msgstr ""
+
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx:295
+msgid "Set to 0 to disable. Deleted opt-ins can no longer serve as proof of consent. Choose a period that covers the whole time you send to these addresses."
 msgstr ""
 
 #: packages/core/admin-ui/src/pages/SetupWizardPage.tsx:427
@@ -3515,9 +3612,9 @@ msgstr ""
 msgid "Set up later"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/AdminLayout.tsx:19
-#: packages/core/admin-ui/src/components/AppSidebar.tsx:49
-#: packages/core/admin-ui/src/pages/SettingsPage.tsx:152
+#: packages/core/admin-ui/src/components/AdminLayout.tsx:22
+#: packages/core/admin-ui/src/components/AppSidebar.tsx:51
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx:244
 msgid "Settings"
 msgstr ""
 
@@ -3530,7 +3627,7 @@ msgstr ""
 msgid "Settings saved"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/SettingsPage.tsx:134
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx:207
 msgid "Settings saved successfully"
 msgstr ""
 
@@ -3559,14 +3656,14 @@ msgstr ""
 msgid "Show all %d forms"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/SettingsPage.tsx:338
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx:456
 msgid "Show credit link"
 msgstr ""
 
 #: packages/core/admin-ui/src/components/addon-settings/DomainBlocklistSettingsPanel.tsx:191
 #: packages/core/admin-ui/src/components/addon-settings/MxValidatorSettingsPanel.tsx:155
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:473
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:533
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:507
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:574
 msgid "Show error message"
 msgstr ""
 
@@ -3633,11 +3730,11 @@ msgstr ""
 
 #: packages/core/admin-ui/src/components/addon-settings/DomainBlocklistSettingsPanel.tsx:169
 #: packages/core/admin-ui/src/components/addon-settings/MxValidatorSettingsPanel.tsx:132
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:669
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:710
 msgid "Silent"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:472
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:506
 msgid "Silent rejection"
 msgstr ""
 
@@ -3646,25 +3743,25 @@ msgstr ""
 msgid "Silent rejection — drop the opt-in without telling the user"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:491
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:695
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:525
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:739
 msgid "Sitewide"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:157
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:182
 msgid "Sitewide — but the list is empty"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:148
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:180
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:173
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:205
 msgid "Sitewide check on every form"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:188
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:213
 msgid "Sitewide pool over every form EXCEPT the %d excluded"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:165
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:190
 msgid "Sitewide pool over the %d listed form%s"
 msgstr ""
 
@@ -3681,7 +3778,7 @@ msgstr ""
 msgid "Skipped"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/ReminderSettingsPanel.tsx:409
+#: packages/core/admin-ui/src/components/addon-settings/ReminderSettingsPanel.tsx:413
 msgid "so it's obvious in your inbox."
 msgstr ""
 
@@ -3704,12 +3801,12 @@ msgstr ""
 #: packages/core/admin-ui/src/components/addon-settings/ConsentExportSettingsPanel.tsx:491
 #: packages/core/admin-ui/src/components/FollowUpPanel.tsx:316
 #: packages/core/admin-ui/src/pages/DashboardPage.tsx:195
-#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:190
+#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:185
 #: packages/core/admin-ui/src/pages/FormsPage.tsx:265
 #: packages/core/admin-ui/src/pages/OptInDetailPage.tsx:657
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:569
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:570
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:679
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:637
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:638
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:778
 msgid "Status"
 msgstr ""
 
@@ -3745,7 +3842,7 @@ msgstr ""
 msgid "Subject + body for the confirmation email. Per-form overrides below take precedence over these defaults."
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/ReminderSettingsPanel.tsx:261
+#: packages/core/admin-ui/src/components/addon-settings/ReminderSettingsPanel.tsx:265
 msgid "Subject line"
 msgstr ""
 
@@ -3775,13 +3872,19 @@ msgstr ""
 
 #: packages/core/admin-ui/src/components/addon-settings/ConsentExportSettingsPanel.tsx:573
 #: packages/core/admin-ui/src/pages/OptInDetailPage.tsx:671
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:195
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:587
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:588
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:204
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:652
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:653
 msgid "Subscription"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:724
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:165
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:530
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:742
+msgid "Subscription group"
+msgstr ""
+
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:823
 msgid "Subscription: %s"
 msgstr ""
 
@@ -3793,7 +3896,7 @@ msgstr ""
 msgid "Success notices rendered above the table after the visitor cancels, bulk-cancels, or re-activates a subscription. Some bodies accept"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/AppSidebar.tsx:260
+#: packages/core/admin-ui/src/components/AppSidebar.tsx:264
 msgid "Support"
 msgstr ""
 
@@ -3817,7 +3920,7 @@ msgstr ""
 msgid "Takes about 3 minutes"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/SettingsPage.tsx:309
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx:427
 msgid "Telemetry"
 msgstr ""
 
@@ -3826,15 +3929,15 @@ msgstr ""
 msgid "Template"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:92
+#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:73
 msgid "Template deleted"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:81
+#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:63
 msgid "Template duplicated"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:119
+#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:97
 msgid "Template moved to draft"
 msgstr ""
 
@@ -3842,7 +3945,7 @@ msgstr ""
 msgid "Template override"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:118
+#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:96
 msgid "Template published"
 msgstr ""
 
@@ -3914,7 +4017,7 @@ msgstr ""
 msgid "The confirmation email that was sent to the visitor."
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:737
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:836
 msgid "The confirmation mail could not be handed to the mail server."
 msgstr ""
 
@@ -4003,7 +4106,7 @@ msgstr ""
 msgid "The form's spam check rejected the stored submission."
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:557
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:598
 msgid "The forms in this list form a sitewide pool. A submission on any of them is rejected if the email already opted into ANY OTHER form in the list. Forms not in the list are completely outside this check."
 msgstr ""
 
@@ -4071,7 +4174,7 @@ msgstr ""
 msgid "The response could not be read — the action may have run."
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:487
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:521
 msgid "The same address may opt into Form A AND Form B."
 msgstr ""
 
@@ -4103,15 +4206,19 @@ msgstr ""
 msgid "The stored submission data is missing."
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/ReminderSettingsPanel.tsx:408
+#: packages/core/admin-ui/src/components/addon-settings/ReminderSettingsPanel.tsx:412
 msgid "The subject is prefixed with"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/ReminderSettingsPanel.tsx:361
+#: packages/core/admin-ui/src/components/addon-settings/ReminderSettingsPanel.tsx:365
 msgid "The test mail is sent here, not to the opt-in's real email address."
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:129
+#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:284
+msgid "The text of this template is replaced by the translated preset text. Before that, the current version is saved as a draft copy with \"(Original)\" in its name. Colors, images and links stay as they are."
+msgstr ""
+
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:147
 msgid "The validator only runs on forms in the list. Each listed form checks for duplicates WITHIN ITSELF — they do not affect each other. Forms not listed are completely ignored."
 msgstr ""
 
@@ -4139,11 +4246,11 @@ msgstr ""
 msgid "These forms are exempt — they confirm normally but no WP user is created."
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:561
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:602
 msgid "These forms are exempt entirely — neither checked nor counted. Every other form on the site runs a sitewide check whose pool spans all non-excluded forms."
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:559
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:600
 msgid "These forms are exempt from Unique Email checks. All other forms run a per-form duplicate check on themselves."
 msgstr ""
 
@@ -4159,7 +4266,7 @@ msgstr ""
 msgid "This article could not be loaded."
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:528
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:569
 msgid "This email address has already been used for this form."
 msgstr ""
 
@@ -4168,7 +4275,7 @@ msgid "This email domain is not allowed. Please use a different email address."
 msgstr ""
 
 #: packages/core/admin-ui/src/components/addon-settings/ConditionalSettingsPanel.tsx:279
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:324
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:351
 #: packages/core/admin-ui/src/pages/OptOutPage.tsx:752
 #: packages/core/admin-ui/src/pages/UserCreationPage.tsx:291
 msgid "This form is already in the list."
@@ -4188,6 +4295,10 @@ msgstr ""
 
 #: packages/core/admin-ui/src/pages/SetupWizardPage.tsx:332
 msgid "This page appears as soon as someone has confirmed their address."
+msgstr ""
+
+#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:206
+msgid "This template still uses the English preset text."
 msgstr ""
 
 #: packages/core/admin-ui/src/pages/DatabasePage.tsx:241
@@ -4228,7 +4339,13 @@ msgstr ""
 msgid "Toggle diagnostic info"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/SettingsPage.tsx:251
+#: packages/core/admin-ui/src/components/ui/sidebar.tsx:225
+#: packages/core/admin-ui/src/components/ui/sidebar.tsx:240
+#: packages/core/admin-ui/src/components/ui/sidebar.tsx:243
+msgid "Toggle Sidebar"
+msgstr ""
+
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx:369
 msgid "Token and rate limiting configuration"
 msgstr ""
 
@@ -4236,7 +4353,7 @@ msgstr ""
 msgid "Token Expiry"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/SettingsPage.tsx:254
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx:372
 msgid "Token Expiry (Hours)"
 msgstr ""
 
@@ -4256,12 +4373,16 @@ msgstr ""
 msgid "Total Records"
 msgstr ""
 
+#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:111
+msgid "Translated text applied. The previous version was kept as a draft."
+msgstr ""
+
 #: packages/core/admin-ui/src/pages/UserCreationPage.tsx:475
 msgid "Treat as error"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/ReminderSettingsPanel.tsx:343
-msgid "Trigger a one-off reminder send to verify subject, sender, template, and placeholder substitution before the cron-driven send hits real subscribers. Uses the saved settings above — save first if you just changed something."
+#: packages/core/admin-ui/src/components/addon-settings/ReminderSettingsPanel.tsx:347
+msgid "Trigger a one-off reminder send to verify subject, sender, template, and placeholder substitution before the cron-driven send hits real subscribers. Uses the subject currently entered above, even if not saved yet; the template and the other settings are used as saved."
 msgstr ""
 
 #: packages/core/admin-ui/src/pages/OptOutPage.tsx:825
@@ -4297,31 +4418,35 @@ msgstr ""
 msgid "Unconfirmed"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:602
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx:76
+msgid "Unconfirmed opt-ins are not deleted automatically."
+msgstr ""
+
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:643
 msgid "Unique Email is active on every form with a per-form check. Use this list to override settings per form."
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:604
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:645
 msgid "Unique Email is active on every form with a sitewide check (equivalent to the legacy Single Mail Registration). Use this list only if you need per-form overrides."
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:600
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:641
 msgid "Unique Email is active on every form with the defaults above."
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:596
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:637
 msgid "Unique Email is currently inactive on every form — add at least one above."
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:598
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:639
 msgid "Unique Email is currently inactive on every form. Even though the match scope is sitewide, mode=selected with an empty list excludes everything. Add at least two forms to make the sitewide pool meaningful."
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:93
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:111
 msgid "Unique Email runs ONLY for forms in the conditions list. Forms not listed are unaffected."
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:296
+#: packages/core/admin-ui/src/components/addon-settings/UniqueEmailSettingsPanel.tsx:323
 msgid "Unique Email settings saved."
 msgstr ""
 
@@ -4334,7 +4459,7 @@ msgid "Update meta of existing user"
 msgstr ""
 
 #: packages/core/admin-ui/src/pages/CategoriesPage.tsx:155
-#: packages/core/admin-ui/src/pages/OptInsPage.tsx:199
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:208
 msgid "Updated"
 msgstr ""
 
@@ -4350,7 +4475,7 @@ msgstr ""
 msgid "Use an existing page"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/addon-settings/ReminderSettingsPanel.tsx:367
+#: packages/core/admin-ui/src/components/addon-settings/ReminderSettingsPanel.tsx:371
 msgid "Use opt-in data for placeholders"
 msgstr ""
 
@@ -4362,7 +4487,16 @@ msgstr ""
 msgid "Use the form's text"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/SettingsPage.tsx:245
+#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:214
+#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:302
+msgid "Use translated version"
+msgstr ""
+
+#: packages/core/admin-ui/src/pages/EmailTemplatesPage.tsx:282
+msgid "Use translated version?"
+msgstr ""
+
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx:363
 msgid "Used for [doubleoptin_privacy_url] placeholder"
 msgstr ""
 
@@ -4379,7 +4513,7 @@ msgstr ""
 msgid "User acknowledged:"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/AdminLayout.tsx:25
+#: packages/core/admin-ui/src/components/AdminLayout.tsx:28
 msgid "User Creation"
 msgstr ""
 
@@ -4409,6 +4543,10 @@ msgstr ""
 msgid "Version"
 msgstr ""
 
+#: packages/core/admin-ui/src/pages/OptInsPage.tsx:703
+msgid "View"
+msgstr ""
+
 #: packages/core/admin-ui/src/pages/DashboardPage.tsx:181
 msgid "View All"
 msgstr ""
@@ -4426,7 +4564,7 @@ msgstr ""
 msgid "Warnings"
 msgstr ""
 
-#: packages/core/admin-ui/src/components/AdminLayout.tsx:23
+#: packages/core/admin-ui/src/components/AdminLayout.tsx:26
 msgid "Webhooks"
 msgstr ""
 
@@ -4494,8 +4632,8 @@ msgstr ""
 msgid "Wording of the mail"
 msgstr ""
 
-#: packages/core/admin-ui/src/pages/SettingsPage.tsx:189
-#: packages/core/admin-ui/src/pages/SettingsPage.tsx:218
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx:290
+#: packages/core/admin-ui/src/pages/SettingsPage.tsx:328
 msgid "Years"
 msgstr ""
 

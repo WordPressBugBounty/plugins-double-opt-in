@@ -35,7 +35,7 @@ final class AddonFeatureToggle {
 	 * @param string $addonId Internal addon ID matching `AddonInterface::getId()`.
 	 * @param bool   $default Returned when the option has not been written yet.
 	 */
-	public static function isEnabled( string $addonId, bool $default = true ): bool {
+	public static function isEnabled( string $addonId, bool $default = true ): bool { // phpcs:ignore Universal.NamingConventions.NoReservedKeywordParameterNames.defaultFound -- public API used by add-ons, renaming breaks named arguments
 		$settings = get_option( self::OPTION_PREFIX . $addonId . self::OPTION_SUFFIX, null );
 		if ( is_array( $settings ) && array_key_exists( 'enabled', $settings ) ) {
 			return (bool) $settings['enabled'];

@@ -11,8 +11,10 @@
 namespace Forge12\DoubleOptIn\Service;
 
 use Forge12\DoubleOptIn\Entity\OptIn;
+use Forge12\DoubleOptIn\Files\FileStorage;
 use Forge12\DoubleOptIn\Repository\OptInMailStatusRepository;
 use Forge12\DoubleOptIn\Repository\OptInRepositoryInterface;
+use Forge12\DoubleOptIn\Repository\OptOutTokenRepositoryInterface;
 use Forge12\Shared\LoggerInterface;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -37,10 +39,18 @@ class PrivacyIntegration {
 	 */
 	private $mailStatus;
 
-	public function __construct( LoggerInterface $logger, OptInRepositoryInterface $repository, ?OptInMailStatusRepository $mailStatus = null ) {
-		$this->logger     = $logger;
-		$this->repository = $repository;
-		$this->mailStatus = $mailStatus;
+	/**
+	 * Deletes the uploads of erased records (5.16.0).
+	 *
+	 * @var FileStorage
+	 */
+	private $fileStorage;
+
+	public function __construct( LoggerInterface $logger, OptInRepositoryInterface $repository, ?OptInMailStatusRepository $mailStatus = null, ?FileStorage $fileStorage = null ) {
+		$this->logger      = $logger;
+		$this->repository  = $repository;
+		$this->mailStatus  = $mailStatus;
+		$this->fileStorage = $fileStorage ?? new FileStorage( $logger );
 	}
 
 	/**
@@ -107,7 +117,8 @@ class PrivacyIntegration {
 		$dateFormat = get_option( 'date_format' ) . ' ' . get_option( 'time_format' );
 
 		foreach ( $optIns as $optIn ) {
-			$data = array(
+			$consentText = $optIn->getConsentText();
+			$data        = array(
 				array(
 					'name'  => __( 'Email', 'double-opt-in' ),
 					'value' => $optIn->getEmail(),
@@ -120,7 +131,7 @@ class PrivacyIntegration {
 				),
 				array(
 					'name'  => __( 'Consent Text', 'double-opt-in' ),
-					'value' => $optIn->getConsentText() ?: __( '(not recorded)', 'double-opt-in' ),
+					'value' => $consentText ? $consentText : __( '(not recorded)', 'double-opt-in' ),
 				),
 				array(
 					'name'  => __( 'Registration Date', 'double-opt-in' ),
@@ -155,6 +166,13 @@ class PrivacyIntegration {
 				array(
 					'name'  => __( 'Form ID', 'double-opt-in' ),
 					'value' => (string) $optIn->getFormId(),
+				),
+				// Part of the origin the record proves: form id 7 alone does not
+				// say whether it was the CF7 or the Gravity Forms form (DOI-7).
+				// Empty for records the 5.16 backfill could not attribute.
+				array(
+					'name'  => __( 'Integration', 'double-opt-in' ),
+					'value' => $optIn->getIntegration(),
 				),
 			);
 
@@ -215,10 +233,20 @@ class PrivacyIntegration {
 		$messages = array();
 
 		foreach ( $optIns as $optIn ) {
+			// Uploads go first: anonymizing empties the column that names
+			// them. Deliberately not `f12_doi_optin_pre_delete` — the record
+			// is retained, and add-ons treat that hook as a deletion.
+			$this->fileStorage->deletePaths( FileStorage::pathsFromColumn( $optIn->getFiles() ) );
+
 			$anonymized = $this->anonymizeOptIn( $optIn );
 
 			try {
 				$this->repository->save( $anonymized );
+				// The opt-out token is a second key to the record (DOI-32);
+				// save() never blanks it, so clear it explicitly.
+				if ( $this->repository instanceof OptOutTokenRepositoryInterface ) {
+					$this->repository->clearOptOutToken( $optIn->getId() );
+				}
 				// The mail error text can quote the address.
 				if ( $this->mailStatus !== null ) {
 					$this->mailStatus->clearError( $optIn->getId() );
@@ -264,7 +292,7 @@ class PrivacyIntegration {
 	/**
 	 * Anonymize PII fields on an OptIn entity.
 	 *
-	 * Clears: email, IP addresses, form content, form HTML, mail body.
+	 * Clears: email, IP addresses, form content, form HTML, mail body, opt-out token.
 	 * Retains: ID, form ID, hash, timestamps, confirmed status, consent text, category.
 	 *
 	 * @param OptIn $optIn The original OptIn entity.
@@ -280,6 +308,7 @@ class PrivacyIntegration {
 			->withContent( '' )
 			->withForm( '' )
 			->withMailOptIn( '' )
-			->withFiles( '' );
+			->withFiles( '' )
+			->withOptOutToken( '' );
 	}
 }

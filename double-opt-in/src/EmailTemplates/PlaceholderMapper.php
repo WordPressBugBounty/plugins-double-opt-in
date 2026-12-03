@@ -116,11 +116,34 @@ class PlaceholderMapper {
 		$mapping    = array();
 		$usedFields = array();
 
+		// Pass 1: first/last name fields are claimed before anything else, so
+		// the partial match on "name" for [doi_name] can never consume them.
+		foreach ( array( 'doi_first_name', 'doi_last_name' ) as $placeholder ) {
+			foreach ( $fieldNames as $fieldName ) {
+				if ( in_array( $fieldName, $usedFields, true ) ) {
+					continue;
+				}
+				if ( self::namePartOf( (string) $fieldName ) === $placeholder ) {
+					$mapping[ $placeholder ] = $fieldName;
+					$usedFields[]            = $fieldName;
+					break;
+				}
+			}
+		}
+
 		foreach ( self::$standardPlaceholders as $placeholder => $config ) {
+			if ( isset( $mapping[ $placeholder ] ) ) {
+				continue;
+			}
 			foreach ( $config['patterns'] as $pattern ) {
 				foreach ( $fieldNames as $fieldName ) {
 					// Skip already mapped fields
 					if ( in_array( $fieldName, $usedFields, true ) ) {
+						continue;
+					}
+
+					// [doi_name] is for full names only, never a first/last name part.
+					if ( 'doi_name' === $placeholder && null !== self::namePartOf( (string) $fieldName ) ) {
 						continue;
 					}
 
@@ -138,6 +161,36 @@ class PlaceholderMapper {
 		}
 
 		return $mapping;
+	}
+
+	/**
+	 * Tell whether a field name denotes a first or a last name.
+	 *
+	 * Exact match on any first/last pattern, or a partial match on the
+	 * unambiguous ones (e.g. "your-first-name", "billing_last_name").
+	 * The short forms "fname"/"lname" only count as exact matches —
+	 * "fullname" contains "lname" and must stay a full name.
+	 *
+	 * @param string $fieldName Field name.
+	 * @return string|null 'doi_first_name', 'doi_last_name' or null.
+	 */
+	private static function namePartOf( string $fieldName ): ?string {
+		$normalizedField = strtolower( str_replace( array( '-', '_' ), '', $fieldName ) );
+		$exactOnly       = array( 'fname', 'lname' );
+
+		foreach ( array( 'doi_first_name', 'doi_last_name' ) as $placeholder ) {
+			foreach ( self::$standardPlaceholders[ $placeholder ]['patterns'] as $pattern ) {
+				$normalizedPattern = strtolower( str_replace( array( '-', '_' ), '', $pattern ) );
+				if ( $normalizedField === $normalizedPattern ) {
+					return $placeholder;
+				}
+				if ( ! in_array( $normalizedPattern, $exactOnly, true ) && strpos( $normalizedField, $normalizedPattern ) !== false ) {
+					return $placeholder;
+				}
+			}
+		}
+
+		return null;
 	}
 
 	/**
@@ -211,7 +264,9 @@ class PlaceholderMapper {
 		// Try to get mapping from central form settings if not provided
 		if ( empty( $customMapping ) ) {
 			// Effective: a group can supply the mapping, the form's own entries win.
-			$centralSettings = \Forge12\DoubleOptIn\FormSettings\FormConfigInheritance::effective( (int) $formId );
+			// The form type is the integration identifier: Gravity Forms form 7 reads
+			// its own settings store, not the post meta of post 7 (DOI-7).
+			$centralSettings = \Forge12\DoubleOptIn\FormSettings\FormConfigInheritance::effective( (int) $formId, $formType );
 			if ( ! empty( $centralSettings['field_mapping'] ) ) {
 				$customMapping = $centralSettings['field_mapping'];
 			}
@@ -276,6 +331,7 @@ class PlaceholderMapper {
 				'tag'         => '[' . $key . ']',
 				'label'       => $config['label'],
 				'category'    => 'form_fields',
+				/* translators: %s: field label, e.g. Email. */
 				'description' => sprintf( __( 'Auto-detected or mapped %s field', 'double-opt-in' ), $config['label'] ),
 			);
 		}

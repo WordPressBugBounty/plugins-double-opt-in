@@ -96,10 +96,10 @@ class AdminPageController {
 			);
 
 			// Feed the active locale's translations to wp.i18n for the
-			// "double-opt-in" text domain, so the React admin renders in the
-			// WP-admin language instead of the hardcoded English source. We
-			// reuse the .mo already loaded by load_plugin_textdomain() rather
-			// than shipping a separate JS translation pipeline.
+			// "double-opt-in" text domain — and, since 5.16.0, for every
+			// add-on domain registered via `f12_doi_admin_spa_text_domains` —
+			// so the React admin renders in the WP-admin language. See
+			// SpaTranslations for the add-on contract.
 			$this->injectSpaTranslations( 'doi-admin-ui' );
 		}
 
@@ -243,18 +243,18 @@ class AdminPageController {
 
 		// Inject configuration for the React app
 		$config = array(
-			'restUrl'        => esc_url_raw( rest_url( 'f12-doi/v1/' ) ),
-			'nonce'          => wp_create_nonce( 'wp_rest' ),
-			'isProActive'    => (bool) apply_filters( 'f12_doi_is_pro_active', false ),
-			'isProInstalled' => defined( 'F12_DOI_PRO_VERSION' ),
-			'loadedAddons'     => $this->getLoadedAddonIds(),
-			'registeredAddons' => $this->getRegisteredAddonIds(),
-			'version'        => defined( 'FORGE12_OPTIN_VERSION' ) ? FORGE12_OPTIN_VERSION : '0.0.0',
-			'emailEditorUrl' => admin_url( 'admin.php?page=f12-doi-admin#/email-templates' ),
-			'upgradeUrl'     => $this->productUrl( 'admin-upgrade', 'https://www.forge12.com' ),
-			'supportUrl'     => $this->supportUrl(),
-			'feedbackUrl'    => $this->feedbackUrl(),
-			'adminUrl'       => admin_url(),
+			'restUrl'            => esc_url_raw( rest_url( 'f12-doi/v1/' ) ),
+			'nonce'              => wp_create_nonce( 'wp_rest' ),
+			'isProActive'        => (bool) apply_filters( 'f12_doi_is_pro_active', false ),
+			'isProInstalled'     => defined( 'F12_DOI_PRO_VERSION' ),
+			'loadedAddons'       => $this->getLoadedAddonIds(),
+			'registeredAddons'   => $this->getRegisteredAddonIds(),
+			'version'            => defined( 'FORGE12_OPTIN_VERSION' ) ? FORGE12_OPTIN_VERSION : '0.0.0',
+			'emailEditorUrl'     => admin_url( 'admin.php?page=f12-doi-admin#/email-templates' ),
+			'upgradeUrl'         => $this->productUrl( 'admin-upgrade', 'https://www.forge12.com' ),
+			'supportUrl'         => $this->supportUrl(),
+			'feedbackUrl'        => $this->feedbackUrl(),
+			'adminUrl'           => admin_url(),
 			// Nonce for the legacy admin-ajax `doi_export_consent`
 			// handler. The handler hard-requires `_wpnonce` in
 			// `$_REQUEST` keyed on action `doi_consent_export`; without
@@ -355,68 +355,24 @@ class AdminPageController {
 	}
 
 	/**
-	 * Feed the active locale's "double-opt-in" translations to wp.i18n so the
-	 * React admin renders in the WP-admin language.
-	 *
-	 * WordPress's own wp_set_script_translations() keys its JSON by the md5 of
-	 * each source JS file's path, which doesn't fit a single bundled IIFE. So
-	 * instead we build a Jed-format locale-data object by reading the plugin's
-	 * .mo directly and hand it to wp.i18n.setLocaleData() via an inline script
-	 * that runs *before* the bundle (hence the 'before' position + the wp-i18n
-	 * dependency).
+	 * Feed the active locale's translations to wp.i18n so the React admin
+	 * renders in the WP-admin language: core's "double-opt-in" domain plus
+	 * every add-on domain registered via `f12_doi_admin_spa_text_domains`
+	 * (since 5.16.0). The inline scripts run *before* the bundle (hence the
+	 * 'before' position + the wp-i18n dependency). Details and the add-on
+	 * contract: {@see SpaTranslations}.
 	 *
 	 * @param string $handle Enqueued script handle to attach the inline script to.
 	 *
 	 * @return void
 	 */
 	private function injectSpaTranslations( string $handle ): void {
-		$locale = determine_locale();
+		$translations = new SpaTranslations( WP_PLUGIN_DIR );
+		$coreDir      = plugin_dir_path( dirname( __DIR__ ) ) . 'languages';
 
-		// English is the source language — nothing to translate.
-		if ( $locale === 'en_US' || $locale === 'en' ) {
-			return;
+		foreach ( $translations->scripts( determine_locale(), $coreDir ) as $script ) {
+			wp_add_inline_script( $handle, $script, 'before' );
 		}
-
-		// Read the .mo directly with POMO rather than
-		// get_translations_for_domain(): under WP 6.5+'s new
-		// WP_Translation_Controller that call returns a proxy whose ->entries
-		// is EMPTY even when __() resolves, so iterating it injects nothing.
-		$moFile = plugin_dir_path( dirname( __DIR__ ) ) . 'languages/double-opt-in-' . $locale . '.mo';
-		if ( ! is_readable( $moFile ) ) {
-			return;
-		}
-
-		if ( ! class_exists( '\\MO' ) ) {
-			require_once ABSPATH . WPINC . '/pomo/mo.php';
-		}
-
-		$mo = new \MO();
-		if ( ! $mo->import_from_file( $moFile ) || empty( $mo->entries ) ) {
-			return;
-		}
-
-		$locale_data = array(
-			'' => array(
-				'domain'       => 'double-opt-in',
-				'lang'         => $locale,
-				'plural-forms' => $mo->headers['Plural-Forms'] ?? 'nplurals=2; plural=(n != 1);',
-			),
-		);
-
-		foreach ( $mo->entries as $entry ) {
-			// Jed prefixes context entries with "<context><msgid>".
-			$key = ( isset( $entry->context ) && $entry->context !== '' )
-				? $entry->context . "\4" . $entry->singular
-				: $entry->singular;
-
-			$locale_data[ $key ] = $entry->translations;
-		}
-
-		wp_add_inline_script(
-			$handle,
-			'wp.i18n.setLocaleData( ' . wp_json_encode( $locale_data ) . ', "double-opt-in" );',
-			'before'
-		);
 	}
 
 	/**

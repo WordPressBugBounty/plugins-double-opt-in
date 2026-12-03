@@ -12,6 +12,7 @@ use Forge12\DoubleOptIn\EmailTemplates\EmailTemplateRepository;
 use Forge12\DoubleOptIn\Health\StaleConsentFieldCheck;
 use Forge12\DoubleOptIn\Integration\FormIntegrationRegistry;
 use Forge12\DoubleOptIn\Integration\FieldTextProviderInterface;
+use Forge12\DoubleOptIn\Integration\ProvidesFormSettingsStoreInterface;
 use Forge12\DoubleOptIn\Integration\SubmittedContent;
 use Forge12\Shared\LoggerInterface;
 
@@ -79,16 +80,46 @@ class FormSettingsService {
 	}
 
 	/**
+	 * The store that holds the settings of an integration's forms.
+	 *
+	 * An integration whose forms are not posts provides its own store
+	 * ({@see ProvidesFormSettingsStoreInterface}); its form ids collide
+	 * with post ids (DOI-7). Everything else — an empty identifier, an
+	 * unknown one, an integration without a store (e.g. an older add-on) —
+	 * gets the post-meta store, which is what every version before 5.16 used.
+	 *
+	 * @since 5.16.0
+	 *
+	 * @param string                       $integration The integration identifier, '' for "a post".
+	 * @param FormIntegrationRegistry|null $registry    Registry to look in; the shared one when null.
+	 *
+	 * @return FormSettingsStoreInterface
+	 */
+	public static function storeFor( string $integration = '', ?FormIntegrationRegistry $registry = null ): FormSettingsStoreInterface {
+		$integration = sanitize_key( $integration );
+		if ( '' !== $integration ) {
+			$registry = $registry ?? FormIntegrationRegistry::getInstance();
+			$instance = $registry->get( $integration );
+			if ( $instance instanceof ProvidesFormSettingsStoreInterface ) {
+				return $instance->getFormSettingsStore();
+			}
+		}
+
+		return new PostMetaFormSettingsStore();
+	}
+
+	/**
 	 * Get settings for a specific form.
 	 *
-	 * @param int $formId The form ID.
+	 * @param int    $formId      The form ID.
+	 * @param string $integration The integration identifier (since 5.16.0). Empty = post meta, as before.
 	 *
 	 * @return FormSettingsDTO The form settings.
 	 */
-	public function getSettings( int $formId ): FormSettingsDTO {
-		$data = get_post_meta( $formId, self::META_KEY, true );
+	public function getSettings( int $formId, string $integration = '' ): FormSettingsDTO {
+		$data = self::storeFor( $integration, $this->registry )->read( $formId );
 
-		if ( empty( $data ) || ! is_array( $data ) ) {
+		if ( empty( $data ) ) {
 			$this->logger->debug(
 				'No settings found for form, returning defaults',
 				array(
@@ -109,33 +140,29 @@ class FormSettingsService {
 	 * before calling this method. This avoids double-validation issues when filters
 	 * modify the DTO between controller validation and save.
 	 *
-	 * @param int             $formId   The form ID.
-	 * @param FormSettingsDTO $settings The settings to save.
+	 * @param int             $formId      The form ID.
+	 * @param FormSettingsDTO $settings    The settings to save.
+	 * @param string          $integration The integration identifier (since 5.16.0). Empty = post meta, as before.
 	 *
 	 * @return bool True if saved successfully.
 	 */
-	public function saveSettings( int $formId, FormSettingsDTO $settings ): bool {
+	public function saveSettings( int $formId, FormSettingsDTO $settings, string $integration = '' ): bool {
 		$data = $settings->toArray();
 
 		// Apply filter for backward compatibility
 		$data = apply_filters( 'f12_cf7_doubleoptin_save_form', $data );
 
-		$result = update_post_meta( $formId, self::META_KEY, $data );
-
-		// update_post_meta returns false when the value is unchanged,
-		// which is not an error. Verify by reading back the meta.
-		if ( $result === false ) {
-			$saved = get_post_meta( $formId, self::META_KEY, true );
-			if ( $saved != $data ) {
-				$this->logger->error(
-					'Failed to save form settings to database',
-					array(
-						'plugin'  => 'double-opt-in',
-						'form_id' => $formId,
-					)
-				);
-				return false;
-			}
+		// The store treats "value unchanged" as success.
+		if ( ! self::storeFor( $integration, $this->registry )->write( $formId, (array) $data ) ) {
+			$this->logger->error(
+				'Failed to save form settings to database',
+				array(
+					'plugin'      => 'double-opt-in',
+					'form_id'     => $formId,
+					'integration' => $integration,
+				)
+			);
+			return false;
 		}
 
 		$this->logger->info(
@@ -163,12 +190,13 @@ class FormSettingsService {
 	 * the enabled state. Full validation is applied when saving all settings
 	 * via the configuration panel.
 	 *
-	 * @param int $formId The form ID.
+	 * @param int    $formId      The form ID.
+	 * @param string $integration The integration identifier (since 5.16.0). Empty = post meta, as before.
 	 *
 	 * @return bool The new enabled state.
 	 */
-	public function toggleEnabled( int $formId ): bool {
-		$settings          = $this->getSettings( $formId );
+	public function toggleEnabled( int $formId, string $integration = '' ): bool {
+		$settings          = $this->getSettings( $formId, $integration );
 		$settings->enabled = ! $settings->enabled;
 
 		// Save directly without full validation - toggle only changes the enabled state.
@@ -176,7 +204,7 @@ class FormSettingsService {
 		// saving via the configuration panel.
 		$data = $settings->toArray();
 		$data = apply_filters( 'f12_cf7_doubleoptin_save_form', $data );
-		update_post_meta( $formId, self::META_KEY, $data );
+		self::storeFor( $integration, $this->registry )->write( $formId, (array) $data );
 
 		$this->logger->info(
 			'Form toggle state changed',
@@ -278,19 +306,33 @@ class FormSettingsService {
 			return null;
 		}
 
-		$post = get_post( $postId );
-		if ( ! $post ) {
-			return null;
+		$identifier = $integrationInstance->getIdentifier();
+
+		// An integration with its own settings store has no posts (Gravity
+		// Forms keeps its forms in its own table). Its form 7 is not post 7:
+		// a missing post must not hide the form, and an existing post must
+		// not lend it its title (DOI-7).
+		$ownStore = $integrationInstance instanceof ProvidesFormSettingsStoreInterface;
+		if ( $ownStore ) {
+			$title = $integrationInstance->getFormTitle( $formId );
+			if ( '' === $title ) {
+				$title = sprintf( '#%d', $postId );
+			}
+		} else {
+			$post = get_post( $postId );
+			if ( ! $post ) {
+				return null;
+			}
+			$title = $post->post_title;
 		}
 
 		// For Elementor, use the post ID for settings storage
 		$settingsId = $isCompositeId ? $postId : (int) $formId;
-		$settings   = $this->getSettings( $settingsId );
+		$settings   = $this->getSettings( $settingsId, $identifier );
 		$fields     = $integrationInstance->getFormFields( $formId );
 
 		// Get title - for Elementor, try to get the form name from the widget
-		$title = $post->post_title;
-		if ( $isCompositeId && method_exists( $integrationInstance, 'getFormTitle' ) ) {
+		if ( $isCompositeId && ! $ownStore ) {
 			$formTitle = $integrationInstance->getFormTitle( $formId );
 			if ( ! empty( $formTitle ) ) {
 				$title = $formTitle;
@@ -402,7 +444,7 @@ class FormSettingsService {
 		// The settings above are what is stored on the form. When a
 		// subscription group supplies the shared ones at run time, the admin
 		// needs to say so, otherwise a change here looks like it did nothing.
-		$source        = FormConfigInheritance::sourceGroup( $settingsId );
+		$source        = FormConfigInheritance::sourceGroup( $settingsId, $identifier );
 		$inheritedFrom = null;
 		if ( null !== $source ) {
 			$inheritedFrom = array(

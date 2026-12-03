@@ -131,7 +131,7 @@ class AdminNoticeIncompleteForms {
 			'<div class="notice notice-warning"><p><strong>%s</strong></p><p>%s</p><ul>%s</ul><p><a href="%s">%s</a></p></div>',
 			esc_html__( 'Double Opt-In: forms auto-disabled due to incomplete configuration', 'double-opt-in' ),
 			esc_html__( 'The following forms had their Double Opt-In disabled during the upgrade because required fields were missing. Open each form to complete its configuration and re-enable it.', 'double-opt-in' ),
-			implode( '', $items ), // each item is already escaped above
+			implode( '', $items ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- each item is escaped when built above
 			esc_url( $dismissUrl ),
 			esc_html__( 'Dismiss this notice', 'double-opt-in' )
 		);

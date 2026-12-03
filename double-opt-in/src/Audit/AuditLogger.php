@@ -67,13 +67,15 @@ class AuditLogger {
 			$severity = self::SEVERITY_INFO;
 		}
 
+		$userId = get_current_user_id();
+
 		$result = $wpdb->insert(
 			$table,
 			array(
 				'event_type' => sanitize_text_field( $type ),
 				'severity'   => $severity,
 				'message'    => sanitize_text_field( $message ),
-				'user_id'    => get_current_user_id() ?: null,
+				'user_id'    => $userId ? $userId : null,
 				'details'    => ! empty( $details ) ? wp_json_encode( $details ) : null,
 				'created_at' => current_time( 'mysql', true ),
 			),
@@ -133,11 +135,13 @@ class AuditLogger {
 		$whereClause = implode( ' AND ', $where );
 
 		// Count total
+		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- table name from $wpdb->prefix; $whereClause holds fixed fragments whose placeholders are filled from $params; without filters there are no placeholders, so prepare() must not run.
 		$countQuery = "SELECT COUNT(*) FROM {$table} WHERE {$whereClause}";
 		if ( ! empty( $params ) ) {
 			$countQuery = $wpdb->prepare( $countQuery, $params );
 		}
 		$total = (int) $wpdb->get_var( $countQuery );
+		// phpcs:enable WordPress.DB.PreparedSQL.NotPrepared
 
 		// Get events
 		$perPage = max( 1, (int) $args['per_page'] );
@@ -148,7 +152,7 @@ class AuditLogger {
 		$params[] = $perPage;
 		$params[] = $offset;
 
-		$events = $wpdb->get_results( $wpdb->prepare( $query, $params ), ARRAY_A );
+		$events = $wpdb->get_results( $wpdb->prepare( $query, $params ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $query: table name from $wpdb->prefix plus fixed WHERE fragments; values go through the placeholders.
 
 		// Parse details JSON
 		foreach ( $events as &$event ) {
@@ -162,7 +166,7 @@ class AuditLogger {
 		}
 
 		return array(
-			'events' => $events ?: array(),
+			'events' => $events ? $events : array(),
 			'total'  => $total,
 			'pages'  => (int) ceil( $total / $perPage ),
 		);
@@ -183,6 +187,7 @@ class AuditLogger {
 
 		$results = $wpdb->get_results(
 			$wpdb->prepare(
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from $wpdb->prefix, no user input.
 				"SELECT severity, COUNT(*) as count FROM {$table} WHERE created_at >= %s GROUP BY severity",
 				$dateFrom
 			),
@@ -218,7 +223,7 @@ class AuditLogger {
 		// Log settings changes
 		add_action(
 			'update_option_f12-doi-settings',
-			function ( $old, $new ) {
+			function ( $oldValue, $newValue ) {
 				self::log( self::TYPE_SETTINGS, self::SEVERITY_INFO, __( 'Global settings updated.', 'double-opt-in' ) );
 			},
 			10,
@@ -233,6 +238,7 @@ class AuditLogger {
 					self::TYPE_SETTINGS,
 					self::SEVERITY_INFO,
 					sprintf(
+						/* translators: %s: form ID. */
 						__( 'Form settings saved for form %s.', 'double-opt-in' ),
 						$formId
 					)
@@ -260,6 +266,7 @@ class AuditLogger {
 					self::TYPE_RATE_LIMIT,
 					self::SEVERITY_WARNING,
 					sprintf(
+						/* translators: 1: rate-limit type, 2: limited identifier. */
 						__( 'Rate limit reached for %1$s: %2$s', 'double-opt-in' ),
 						$type,
 						$identifier

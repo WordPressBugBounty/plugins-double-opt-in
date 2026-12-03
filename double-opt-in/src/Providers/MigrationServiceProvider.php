@@ -11,6 +11,7 @@ namespace Forge12\DoubleOptIn\Providers;
 use Forge12\DoubleOptIn\Container\BootableProviderInterface;
 use Forge12\DoubleOptIn\Container\Container;
 use Forge12\DoubleOptIn\Migration\MigrationFormCompletenessSweep;
+use Forge12\DoubleOptIn\Migration\MigrationOptInTableBackfill;
 use Forge12\DoubleOptIn\Migration\MigrationRegistry;
 use Forge12\Shared\LoggerInterface;
 
@@ -66,6 +67,24 @@ class MigrationServiceProvider implements BootableProviderInterface {
 				$registry->runPending();
 			},
 			20
+		);
+
+		// 5.16.0 backfill of optout_token + integration (OnUpdate queues the
+		// first batch). admin_init re-queues it if a cron event got lost.
+		add_action(
+			MigrationOptInTableBackfill::CRON_HOOK,
+			static function () {
+				global $wpdb;
+				( new MigrationOptInTableBackfill( $wpdb ) )->runBatch();
+			}
+		);
+
+		add_action(
+			'admin_init',
+			static function () {
+				MigrationOptInTableBackfill::scheduleIfPending();
+			},
+			30
 		);
 	}
 }

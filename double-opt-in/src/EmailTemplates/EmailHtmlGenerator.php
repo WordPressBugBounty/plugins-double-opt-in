@@ -45,12 +45,20 @@ class EmailHtmlGenerator {
 	/**
 	 * Generate email HTML from blocks.
 	 *
-	 * @param array $blocks       Array of block data.
-	 * @param array $globalStyles Optional. Global styles.
+	 * The document declares the site language (`lang`) and, when the caller
+	 * knows it, the subject as `<title>`, so screen readers read the mail in
+	 * the right language (WCAG 2.1 SC 3.1.1).
+	 *
+	 * @param array  $blocks       Array of block data.
+	 * @param array  $globalStyles Optional. Global styles.
+	 * @param string $title        Optional. Document title, usually the mail subject. Empty keeps `<title></title>`.
 	 * @return string Generated HTML.
 	 */
-	public function generate( array $blocks, array $globalStyles = array() ): string {
+	public function generate( array $blocks, array $globalStyles = array(), string $title = '' ): string {
 		$this->globalStyles = wp_parse_args( $globalStyles, $this->defaultStyles );
+
+		$lang      = esc_attr( $this->documentLanguage() );
+		$titleHtml = esc_html( $title );
 
 		$contentWidth    = (int) $this->globalStyles['contentWidth'];
 		$backgroundColor = esc_attr( $this->globalStyles['backgroundColor'] );
@@ -61,13 +69,13 @@ class EmailHtmlGenerator {
 
 		return <<<HTML
 <!DOCTYPE html>
-<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<html lang="{$lang}" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="x-apple-disable-message-reformatting">
-    <title></title>
+    <title>{$titleHtml}</title>
     <!--[if mso]>
     <noscript>
         <xml>
@@ -112,6 +120,81 @@ class EmailHtmlGenerator {
 </body>
 </html>
 HTML;
+	}
+
+	/**
+	 * Language of the generated document as a BCP 47 tag.
+	 *
+	 * Uses the site language (get_locale()), not the language of a logged-in
+	 * admin: the mail goes to a visitor, even when an admin triggers it.
+	 *
+	 * @return string BCP 47 tag, e.g. "de-DE".
+	 */
+	private function documentLanguage(): string {
+		$locale = (string) get_locale();
+		$lang   = self::localeToLanguageTag( $locale );
+
+		/**
+		 * Filters the `lang` attribute of generated emails.
+		 *
+		 * @since 5.17.0
+		 *
+		 * @param string $lang   BCP 47 tag derived from the site locale, e.g. "de-DE".
+		 * @param string $locale WordPress locale it was derived from, e.g. "de_DE_formal".
+		 */
+		$filtered = apply_filters( 'f12_doi_email_html_lang', $lang, $locale );
+
+		if ( is_string( $filtered ) && self::isLanguageTag( $filtered ) ) {
+			return $filtered;
+		}
+
+		return $lang;
+	}
+
+	/**
+	 * Convert a WordPress locale to a BCP 47 language tag.
+	 *
+	 * Keeps language, script and region; drops WordPress variants such as
+	 * "formal", "informal" or "ao90", which are no BCP 47 subtags.
+	 * Examples: de_DE -> de-DE, de_DE_formal -> de-DE, ja -> ja, pt_PT_ao90 -> pt-PT.
+	 *
+	 * @param string $locale WordPress locale.
+	 * @return string BCP 47 tag; "en" when the locale is empty or unusable.
+	 */
+	public static function localeToLanguageTag( string $locale ): string {
+		$parts    = preg_split( '/[_-]/', trim( $locale ) );
+		$parts    = is_array( $parts ) ? $parts : array();
+		$language = strtolower( (string) array_shift( $parts ) );
+
+		if ( 1 !== preg_match( '/^[a-z]{2,3}$/', $language ) ) {
+			return 'en';
+		}
+
+		$tag = array( $language );
+		foreach ( $parts as $part ) {
+			if ( 1 === count( $tag ) && 1 === preg_match( '/^[A-Za-z]{4}$/', $part ) ) {
+				// Script subtag, e.g. "Hans".
+				$tag[] = ucfirst( strtolower( $part ) );
+				continue;
+			}
+			if ( 1 === preg_match( '/^([A-Za-z]{2}|[0-9]{3})$/', $part ) ) {
+				// Region subtag, e.g. "DE" or "419".
+				$tag[] = strtoupper( $part );
+			}
+			break;
+		}
+
+		return implode( '-', $tag );
+	}
+
+	/**
+	 * Whether a string is a plausible BCP 47 language tag.
+	 *
+	 * @param string $tag Candidate tag.
+	 * @return bool
+	 */
+	private static function isLanguageTag( string $tag ): bool {
+		return 1 === preg_match( '/^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$/', $tag );
 	}
 
 	/**
@@ -619,7 +702,7 @@ HTML;
 		$fontSize  = esc_attr( $attrs['fontSize'] ?? '12px' );
 
 		if ( empty( $content ) ) {
-			$year     = date( 'Y' );
+			$year     = gmdate( 'Y' );
 			$siteName = esc_html( get_bloginfo( 'name' ) );
 			$content  = "&copy; {$year} {$siteName}. All rights reserved.";
 		}

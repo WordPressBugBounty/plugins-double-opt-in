@@ -6,6 +6,7 @@ namespace forge12\contactform7\CF7DoubleOptIn {
 	use Forge12\DoubleOptIn\EventSystem\EventDispatcherInterface;
 	use Forge12\DoubleOptIn\Events\Lifecycle\OptInDeletedEvent;
 	use Forge12\DoubleOptIn\Events\Lifecycle\OptInExpiredEvent;
+	use Forge12\DoubleOptIn\Service\RetentionPolicy;
 	use Forge12\Shared\LoggerInterface;
 
 	if(!defined('ABSPATH')){
@@ -125,9 +126,10 @@ namespace forge12\contactform7\CF7DoubleOptIn {
 		    // Pre-fetch the row before the DELETE so the pre-delete cascade
 		    // hook can fire with the full payload. Listeners need
 		    // content/files/cf_form_id to clean up form-system data
-		    // (pre-doi-data-retention Step 1, 2026-05-08).
+		    // (pre-doi-data-retention Step 1, 2026-05-08). `email` feeds
+		    // OptInDeletedEvent::getEmail() after the row is gone (DOI-56).
 		    $row = $wpdb->get_row(
-			    $wpdb->prepare( "SELECT id, hash, content, files, cf_form_id FROM {$table_name} WHERE hash = %s", $hash ),
+			    $wpdb->prepare( "SELECT id, hash, email, content, files, cf_form_id FROM {$table_name} WHERE hash = %s", $hash ),
 			    ARRAY_A
 		    );
 
@@ -177,7 +179,12 @@ namespace forge12\contactform7\CF7DoubleOptIn {
 		    ]);
 
 		    // Dispatch typed event for new event-driven architecture
-		    $this->dispatchOptInDeletedEvent( $hash, 'manual', get_current_user_id() );
+		    $this->dispatchOptInDeletedEvent(
+			    $hash,
+			    'manual',
+			    get_current_user_id(),
+			    is_array( $row ) ? (string) ( $row['email'] ?? '' ) : ''
+		    );
 
 		    return $result;
 	    }
@@ -217,7 +224,9 @@ namespace forge12\contactform7\CF7DoubleOptIn {
 
 		    global $wpdb;
 		    $tableName   = $wpdb->prefix . 'f12_cf7_doubleoptin';
-		    $dateTime    = gmdate('Y-m-d H:i:s', $timestamp);
+		    // Datetime format and row condition come from RetentionPolicy so
+		    // the settings preview counts exactly the rows deleted here.
+		    $dateTime    = RetentionPolicy::cutoffDateTime($timestamp);
 
 		    // Pre-fetch the rows that are about to be deleted so we can
 		    // dispatch per-row events around the DELETE. Listeners need
@@ -232,7 +241,7 @@ namespace forge12\contactform7\CF7DoubleOptIn {
 		    // ARRAY_A so $rowsToDelete elements are associative arrays —
 		    // simpler for listeners than juggling stdClass.
 		    $selectSql = $wpdb->prepare(
-			    "SELECT id, hash, content, files, cf_form_id FROM {$tableName} WHERE createtime < %s AND doubleoptin = %d",
+			    "SELECT id, hash, email, content, files, cf_form_id FROM {$tableName} WHERE " . RetentionPolicy::EXPIRED_WHERE,
 			    $dateTime,
 			    $optin
 		    );
@@ -260,7 +269,7 @@ namespace forge12\contactform7\CF7DoubleOptIn {
 		    }
 
 		    // Prepare SQL securely (OWASP-compliant)
-		    $sql = $wpdb->prepare("DELETE FROM {$tableName} WHERE createtime < %s AND doubleoptin = %d",
+		    $sql = $wpdb->prepare("DELETE FROM {$tableName} WHERE " . RetentionPolicy::EXPIRED_WHERE,
 			    $dateTime,
 			    $optin
 		    );
@@ -305,9 +314,10 @@ namespace forge12\contactform7\CF7DoubleOptIn {
 		    if ( (int) $result > 0 ) {
 			    $reason = 'cron_expired_' . $statusLabel;
 			    foreach ( $rowsToDelete as $row ) {
-				    $hash = is_object( $row ) ? ( $row->hash ?? '' ) : ( $row['hash'] ?? '' );
+				    $hash  = is_object( $row ) ? ( $row->hash ?? '' ) : ( $row['hash'] ?? '' );
+				    $email = is_object( $row ) ? ( $row->email ?? '' ) : ( $row['email'] ?? '' );
 				    if ( $hash !== '' ) {
-					    $this->dispatchOptInDeletedEvent( (string) $hash, $reason, null );
+					    $this->dispatchOptInDeletedEvent( (string) $hash, $reason, null, (string) $email );
 				    }
 			    }
 
@@ -384,12 +394,8 @@ namespace forge12\contactform7\CF7DoubleOptIn {
 
 		    $settings = CF7DoubleOptIn::getInstance()->getSettings();
 
-		    $deleteAfter = isset($settings['delete_unconfirmed'])
-			    ? (int) $settings['delete_unconfirmed']
-			    : 0;
-		    $period = isset($settings['delete_unconfirmed_period'])
-			    ? (string) $settings['delete_unconfirmed_period']
-			    : '';
+		    $deleteAfter = RetentionPolicy::amount($settings, false);
+		    $period      = RetentionPolicy::period($settings, false);
 
 		    $logger->debug('Loaded cleanup configuration.', [
 			    'plugin' => 'double-opt-in',
@@ -433,8 +439,8 @@ namespace forge12\contactform7\CF7DoubleOptIn {
 		    ] );
 
 		    // Validate period
-		    $allowedPeriods = ['days', 'weeks', 'months', 'years'];
-		    if (!in_array($period, $allowedPeriods, true)) {
+		    $allowedPeriods = RetentionPolicy::PERIODS;
+		    if (!RetentionPolicy::isValidPeriod($period)) {
 			    $logger->error('Invalid cleanup period configuration.', [
 				    'plugin' => 'double-opt-in',
 				    'period' => $period,
@@ -445,7 +451,7 @@ namespace forge12\contactform7\CF7DoubleOptIn {
 
 		    $deleteAfter = max(0, (int)$deleteAfter);
 
-		    $timestamp = strtotime(sprintf('-%d %s', $deleteAfter, $period));
+		    $timestamp = RetentionPolicy::cutoffTimestamp($deleteAfter, $period);
 
 		    if ($timestamp === false) {
 			    $logger->error('Failed to calculate cleanup timestamp.', [
@@ -484,8 +490,8 @@ namespace forge12\contactform7\CF7DoubleOptIn {
 		    $settings = CF7DoubleOptIn::getInstance()->getSettings();
 
 		    // Normalize and validate configuration values (settings are returned as strings)
-		    $deleteAmount = isset($settings['delete']) ? (int) $settings['delete'] : 0;
-		    $deletePeriod = isset($settings['delete_period']) ? trim((string) $settings['delete_period']) : '';
+		    $deleteAmount = RetentionPolicy::amount($settings, true);
+		    $deletePeriod = RetentionPolicy::period($settings, true);
 
 		    $this->get_logger()->debug('Loaded confirmed opt-in cleanup configuration.', [
 			    'plugin'        => 'double-opt-in',
@@ -516,8 +522,7 @@ namespace forge12\contactform7\CF7DoubleOptIn {
 		    }
 
 		    // Validate period to avoid invalid strtotime() behavior
-		    $allowedPeriods = ['days', 'weeks', 'months', 'years'];
-		    if (!in_array($deletePeriod, $allowedPeriods, true)) {
+		    if (!RetentionPolicy::isValidPeriod($deletePeriod)) {
 			    $this->get_logger()->error('Invalid delete period configured for confirmed opt-ins.', [
 				    'plugin' => 'double-opt-in',
 				    'period' => $deletePeriod,
@@ -530,7 +535,7 @@ namespace forge12\contactform7\CF7DoubleOptIn {
 			    'age_threshold' => sprintf('%d %s', $deleteAmount, $deletePeriod),
 		    ]);
 
-		    $timestamp = strtotime(sprintf('-%d %s', $deleteAmount, $deletePeriod));
+		    $timestamp = RetentionPolicy::cutoffTimestamp($deleteAmount, $deletePeriod);
 
 		    if ($timestamp === false) {
 			    $this->get_logger()->error('Failed to calculate timestamp for confirmed opt-in cleanup.', [
@@ -570,7 +575,15 @@ namespace forge12\contactform7\CF7DoubleOptIn {
 	     * — single integration point for OptIn-deletion listeners,
 	     * including the file-storage cascade-cleanup.
 	     */
-	    public function dispatchOptInDeletedEvent( string $hash, string $reason, ?int $deletedBy = null ): void {
+	    /**
+	     * @param string   $hash      The hash of the deleted opt-in.
+	     * @param string   $reason    Why it was deleted (`manual`, `manual_rest`, `cron_expired_<status>`).
+	     * @param int|null $deletedBy The user ID who deleted (null for system).
+	     * @param string   $email     Address of the deleted row, read before the DELETE.
+	     *                            Optional since 5.16.0 (DOI-56) — before, the
+	     *                            reason ended up in the event's email slot.
+	     */
+	    public function dispatchOptInDeletedEvent( string $hash, string $reason, ?int $deletedBy = null, string $email = '' ): void {
 		    try {
 			    $container = Container::getInstance();
 			    if ( $container->has( EventDispatcherInterface::class ) ) {
@@ -582,7 +595,8 @@ namespace forge12\contactform7\CF7DoubleOptIn {
 				    // (manual REST: get_current_user_id()) to string
 				    // explicitly.
 				    $deletedByLabel = $deletedBy !== null ? (string) $deletedBy : 'system';
-				    $event = new OptInDeletedEvent( $hash, $reason, $deletedByLabel );
+				    // Never log $email — PII (gdpr.md).
+				    $event = new OptInDeletedEvent( $hash, $email, $deletedByLabel, 1, $reason );
 				    $dispatcher->dispatch( $event );
 
 				    $this->get_logger()->debug( 'OptInDeletedEvent dispatched', [

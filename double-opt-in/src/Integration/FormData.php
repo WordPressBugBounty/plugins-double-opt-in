@@ -277,7 +277,7 @@ final class FormData implements FormDataInterface {
 		$normalizedFields = array();
 		foreach ( $fields as $arrayIndex => $field ) {
 			if ( is_array( $field ) ) {
-				$fieldId = isset( $field['id'] ) && $field['id'] !== ''
+				$fieldId                                 = isset( $field['id'] ) && $field['id'] !== ''
 					? $field['id']
 					: $arrayIndex;
 				$normalizedFields[ $fieldId ]            = $field['value'] ?? '';
@@ -297,8 +297,9 @@ final class FormData implements FormDataInterface {
 			}
 		}
 
-		$meta = array(
-			'source_url' => wp_get_referer() ?: '',
+		$referer = wp_get_referer();
+		$meta    = array(
+			'source_url' => $referer ? $referer : '',
 			'timestamp'  => time(),
 			'entry'      => $entry,
 			'form_title' => $formData['settings']['form_title'] ?? '',
@@ -400,7 +401,7 @@ final class FormData implements FormDataInterface {
 	/**
 	 * {@inheritdoc}
 	 */
-	public function getField( string $key, $default = null ) {
+	public function getField( string $key, $default = null ) { // phpcs:ignore Universal.NamingConventions.NoReservedKeywordParameterNames.defaultFound -- signature fixed by public FormDataInterface
 		return $this->fields[ $key ] ?? $default;
 	}
 
@@ -428,7 +429,7 @@ final class FormData implements FormDataInterface {
 	/**
 	 * {@inheritdoc}
 	 */
-	public function getMetaValue( string $key, $default = null ) {
+	public function getMetaValue( string $key, $default = null ) { // phpcs:ignore Universal.NamingConventions.NoReservedKeywordParameterNames.defaultFound -- signature fixed by public FormDataInterface
 		return $this->meta[ $key ] ?? $default;
 	}
 

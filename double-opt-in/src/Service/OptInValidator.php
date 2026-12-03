@@ -122,12 +122,12 @@ class OptInValidator {
 	/**
 	 * Check if string is valid UTF-8.
 	 *
-	 * @param string $string The string to check.
+	 * @param string $value The string to check.
 	 *
 	 * @return bool
 	 */
-	private function isValidUtf8( string $string ): bool {
-		return mb_check_encoding( $string, 'UTF-8' );
+	private function isValidUtf8( string $value ): bool {
+		return mb_check_encoding( $value, 'UTF-8' );
 	}
 
 	/**

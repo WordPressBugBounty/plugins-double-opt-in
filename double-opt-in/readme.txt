@@ -5,7 +5,7 @@ Tags: contact form 7, double opt-in, gdpr, email verification, newsletter
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 5.15.0
+Stable tag: 5.16.0
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -66,7 +66,7 @@ After activation, a setup wizard asks for the sender, the forms that should ask 
 * **Pagination & Search** -- search and filter opt-in records in the admin dashboard
 * **Admin Tooltips** -- contextual help tooltips throughout the admin interface
 * **WordPress Multisite** -- network-wide activation creates tables on all sites automatically
-* **Developer Hooks** -- 47 action hooks, 84 filters, and 13 typed events for full extensibility
+* **Developer Hooks** -- 47 action hooks, 87 filters, and 13 typed events for full extensibility
 
 = Pro Features =
 
@@ -218,7 +218,7 @@ The free version requires at least one supported form plugin. However, developer
 
 = Where can I find the developer documentation? =
 
-A hook, filter, and event reference with code examples ships at `docs/hooks-and-events.md` inside the plugin directory. It documents 29 of the 47 action hooks, 28 of the 84 filters, and all 13 typed events — the ones extensions actually reach for. The rest are discoverable in the source; if you need one documented, ask and we will add it.
+A hook, filter, and event reference with code examples ships at `docs/hooks-and-events.md` inside the plugin directory. It documents 29 of the 47 action hooks, 29 of the 87 filters, and all 13 typed events — the ones extensions actually reach for. The rest are discoverable in the source; if you need one documented, ask and we will add it.
 
 = How do I report a bug or request a feature? =
 
@@ -264,6 +264,9 @@ screens does not contact Google Fonts or any other third party. Inter is
 licensed under the SIL Open Font License 1.1 (see licenses/inter-OFL-1.1.txt).
 
 == Upgrade Notice ==
+
+= 5.16.0 =
+Adds two columns to the opt-in table and fills them for existing sign-ups in the background; opt-out links in mails you already sent keep working, re-subscribing needs a link from a newer mail, and Gravity Forms settings are separated from posts with the same ID.
 
 = 5.9.0 =
 Withdrawn opt-ins show as "Revoked", the setup wizard covers every form plugin, and the confirmation page can show content per outcome. Pro users: update the add-ons too.
@@ -373,6 +376,30 @@ New features: Visual email editor, centralized form settings, GDPR anonymization
 Adds optional anonymous telemetry (opt-out). No breaking changes.
 
 == Changelog ==
+
+= 5.16.0 =
+* Changed: the update adds two columns to the opt-in table. Existing sign-ups are filled in the background, a few hundred per run, so the update itself stays fast.
+* Security: every sign-up gets its own opt-out token. Opt-out links in new mails use it instead of the confirmation code, so an opt-out link no longer contains the code that confirms a sign-up.
+* Changed: opt-out links in mails sent before this version keep working for unsubscribing. Re-subscribing only works with a link from a newer mail. Site Health shows how many sign-ups can still be reached through old links; developers can switch them off with the filter `f12_doi_accept_legacy_optout_hash`.
+* Changed: very old opt-out links from before version 4.0 are no longer accepted, because their code could be guessed. People with such a mail withdraw their consent through the opt-out form with their email address.
+* Fix: a Gravity Forms form and a WordPress post or Contact Form 7 form with the same ID shared their double opt-in settings, their entries in the opt-in list and their subscription. Each sign-up now records which form plugin it came from, and settings, list, placeholders and subscriptions keep the two apart. Needs Gravity Forms add-on 1.3.0.
+* New: the opt-in list can filter a form by its form plugin; the personal data export lists the form plugin, and erasing personal data also removes the opt-out token.
+* Fix: in forms with separate first and last name fields, [doi_name] took one of them, so [doi_first_name] or [doi_last_name] could stay empty. [doi_name] now only uses a full-name field; forms with a single name field work as before.
+* New: on a site that is not in English, email templates created from a design that still contain the unchanged English text are marked, and one click replaces it with the translated text. The original is kept as a draft copy; templates you edited are never changed. Needs Email Editor add-on 1.2.0.
+* Fix: the test send in the Reminder settings used the saved subject instead of the one currently entered.
+* Improved: pages of add-ons show the add-on's name in the breadcrumb, and the German interface uses one term for email templates throughout.
+* Fix: the deletion hook `f12_cf7_doubleoptin_deleted` passed the deletion reason (for example "manual_rest") where the email address belongs. The event now carries the address of the deleted sign-up, and the reason is available separately through `getReason()`.
+* Fix: the close button of dialogs, among them the delete dialog on the opt-in detail page, and a few other screen-reader labels in the admin were always in English.
+* Developers: add-ons can have the admin interface load the translations of their own text domain with the filter `f12_doi_admin_spa_text_domains` (text domain => languages folder of the add-on). Before, only the domain "double-opt-in" reached the admin interface.
+* Developers: a follow-up action that hits a rate limit can report the wait the service asked for with `FollowUpResult::withRetryAfter()`. The next automatic attempt then waits at least that long, at most one day.
+* Developers: add-ons can narrow the opt-in list with the filter `f12_doi_rest_optins_query` (SQL conditions with placeholders and their values, prepared by Double Opt-In; anything else is ignored), add their own controls next to the list filters (admin mount point `optins.toolbar`) and offer further views of the list (`optins.view`; a view switcher only appears once an add-on registers one). Without such an add-on the list is unchanged.
+* Developers: the subscription filter of the opt-in list (parameter `group`, route `/subscription-groups`) is deprecated and stays for older add-on versions; add-ons that bring their own turn it off with the filter `f12_doi_optins_legacy_group_filter`.
+* Improved: the data retention settings now say that deleted opt-ins can no longer serve as proof of consent, and show how many entries the next cleanup would delete.
+* Changed: new installations no longer delete confirmed opt-ins automatically; existing sites keep their setting.
+* Fix: files uploaded through Contact Form 7 are now deleted together with the opt-in, also by the automatic cleanup and the WordPress personal data eraser.
+* Improved: mails declare the site's language and carry their subject as title, so screen readers read them correctly.
+* Fix: the cleanup of uploaded files only accepts paths inside its own upload folder; a folder next to it whose name starts the same way was treated as inside.
+* Fix: the opt-in list of a category without a sort order produced a database error.
 
 = 5.15.0 =
 * New: the notice shown after a Contact Form 7 form is sent can be changed per form, in the General tab of the form settings. {email} shows the masked address, and a switch turns the additional hints off. A text set there takes the place of the success message from Contact Form 7; without one nothing changes.

@@ -412,7 +412,9 @@ final class FollowUpCoordinator {
 				if ( $delay === null ) {
 					$result = $result->withStatus( FollowUpStatus::FAILED_PERMANENT );
 				} else {
-					$at        = ( $this->clock )() + $delay;
+					// A provider's Retry-After (5.16.0) only ever lengthens
+					// the wait, never shortens it or adds retries.
+					$at        = ( $this->clock )() + max( $delay, $result->getRetryAfter() );
 					$next      = $this->format( $at );
 					$nextRetry = $nextRetry === 0 ? $at : min( $nextRetry, $at );
 				}
@@ -503,7 +505,7 @@ final class FollowUpCoordinator {
 			$optIn = $loader( $id );
 			if ( $optIn instanceof OptIn ) {
 				$this->run( $optIn, FollowUpAttempt::TRIGGER_CRON );
-				$processed++;
+				++$processed;
 			}
 		}
 

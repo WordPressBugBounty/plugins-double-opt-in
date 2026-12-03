@@ -14,6 +14,7 @@ use Forge12\DoubleOptIn\Repository\OptInRepository;
 use Forge12\DoubleOptIn\Repository\OptInRepositoryInterface;
 use Forge12\DoubleOptIn\Service\OptInLinkGenerator;
 use Forge12\DoubleOptIn\Service\OptInValidator;
+use Forge12\DoubleOptIn\Service\OptOutTokenResolver;
 use Forge12\Shared\LoggerInterface;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -48,6 +49,15 @@ class RepositoryServiceProvider implements ServiceProviderInterface {
 			OptInLinkGenerator::class,
 			function () {
 				return new OptInLinkGenerator();
+			}
+		);
+
+		// Opt-out token resolver (5.16.0, DOI-32): the only place with the
+		// Altlink rule for ?optout= / one-click / re-opt-in.
+		$container->singleton(
+			OptOutTokenResolver::class,
+			function ( Container $c ) {
+				return new OptOutTokenResolver( $c->get( OptInRepositoryInterface::class ) );
 			}
 		);
 

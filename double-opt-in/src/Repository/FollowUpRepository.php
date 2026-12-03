@@ -51,6 +51,8 @@ class FollowUpRepository implements FollowUpRepositoryInterface {
 	 * {@inheritdoc}
 	 */
 	public function plan( int $optInId, string $integration, array $actions, array $skipReasons, string $fingerprint, string $now ): int {
+		$wpdb = $this->wpdb;
+
 		$inserted = 0;
 
 		foreach ( $actions as $action ) {
@@ -63,13 +65,14 @@ class FollowUpRepository implements FollowUpRepositoryInterface {
 
 			// wpdb::prepare() renders null as '' — invalid for a datetime
 			// column in strict mode — so NULL is written as a literal.
-			$finished = $skip !== '' ? $this->wpdb->prepare( '%s', $now ) : 'NULL';
+			$finished = $skip !== '' ? $wpdb->prepare( '%s', $now ) : 'NULL';
 
 			// INSERT IGNORE: the unique key (optin_id, action_id) turns a
 			// second plan for the same opt-in — a parallel click, a retry
 			// of the confirming request — into a no-op.
-			$result = $this->wpdb->query(
-				$this->wpdb->prepare(
+			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from $wpdb->prefix; $finished is a prepare()d value or the literal NULL, no raw user input.
+			$result = $wpdb->query(
+				$wpdb->prepare(
 					"INSERT IGNORE INTO {$this->table}
 						(optin_id, integration, action_id, action_kind, action_label, config_fingerprint,
 						 status, attempts, error_code, finished_at, created_at, updated_at)
@@ -86,6 +89,7 @@ class FollowUpRepository implements FollowUpRepositoryInterface {
 					$now
 				)
 			);
+			// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 
 			if ( is_int( $result ) && $result > 0 ) {
 				$inserted += $result;
@@ -99,8 +103,11 @@ class FollowUpRepository implements FollowUpRepositoryInterface {
 	 * {@inheritdoc}
 	 */
 	public function findByOptIn( int $optInId ): array {
-		$rows = $this->wpdb->get_results(
-			$this->wpdb->prepare( "SELECT * FROM {$this->table} WHERE optin_id = %d ORDER BY id ASC", $optInId ),
+		$wpdb = $this->wpdb;
+
+		$rows = $wpdb->get_results(
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from $wpdb->prefix, no user input.
+			$wpdb->prepare( "SELECT * FROM {$this->table} WHERE optin_id = %d ORDER BY id ASC", $optInId ),
 			ARRAY_A
 		);
 
@@ -117,6 +124,8 @@ class FollowUpRepository implements FollowUpRepositoryInterface {
 	 * {@inheritdoc}
 	 */
 	public function claim( int $rowId, array $fromStatuses, string $attemptId, string $trigger, string $now, string $leaseUntil ): bool {
+		$wpdb = $this->wpdb;
+
 		$fromStatuses = array_values( array_intersect( $fromStatuses, FollowUpStatus::all() ) );
 		if ( empty( $fromStatuses ) ) {
 			return false;
@@ -133,8 +142,9 @@ class FollowUpRepository implements FollowUpRepositoryInterface {
 			$fromStatuses
 		);
 
-		$affected = $this->wpdb->query(
-			$this->wpdb->prepare(
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- table name from $wpdb->prefix; $budget is one of two fixed SQL fragments; $placeholders is a generated list of %s, filled from the $params array.
+		$affected = $wpdb->query(
+			$wpdb->prepare(
 				"UPDATE {$this->table}
 				 SET status = %s, attempt_id = %s, attempt_trigger = %s, attempts = attempts + 1,
 				     budget_attempts = {$budget},
@@ -145,6 +155,7 @@ class FollowUpRepository implements FollowUpRepositoryInterface {
 				$params
 			)
 		);
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
 
 		return $affected === 1;
 	}
@@ -153,10 +164,13 @@ class FollowUpRepository implements FollowUpRepositoryInterface {
 	 * {@inheritdoc}
 	 */
 	public function complete( int $rowId, string $attemptId, FollowUpResult $result, string $now, string $nextAttemptAt ): bool {
-		$next = $nextAttemptAt !== '' ? $this->wpdb->prepare( '%s', $nextAttemptAt ) : 'NULL';
+		$wpdb = $this->wpdb;
 
-		$affected = $this->wpdb->query(
-			$this->wpdb->prepare(
+		$next = $nextAttemptAt !== '' ? $wpdb->prepare( '%s', $nextAttemptAt ) : 'NULL';
+
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from $wpdb->prefix; $next is a prepare()d value or the literal NULL, no raw user input.
+		$affected = $wpdb->query(
+			$wpdb->prepare(
 				"UPDATE {$this->table}
 				 SET status = %s, error_code = %s, retryable = %d, http_status = %d, response_kind = %s,
 				     entry_ref = CASE WHEN %s = '' THEN entry_ref ELSE %s END,
@@ -178,6 +192,7 @@ class FollowUpRepository implements FollowUpRepositoryInterface {
 				FollowUpStatus::RUNNING
 			)
 		);
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 
 		return $affected === 1;
 	}
@@ -186,8 +201,11 @@ class FollowUpRepository implements FollowUpRepositoryInterface {
 	 * {@inheritdoc}
 	 */
 	public function setTicket( int $optInId, string $attemptId, string $ticketHash, string $expiresAt ): void {
-		$this->wpdb->query(
-			$this->wpdb->prepare(
+		$wpdb = $this->wpdb;
+
+		$wpdb->query(
+			$wpdb->prepare(
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from $wpdb->prefix, no user input.
 				"UPDATE {$this->table} SET ticket_hash = %s, ticket_expires = %s
 				 WHERE optin_id = %d AND attempt_id = %s AND status = %s",
 				$ticketHash,
@@ -203,12 +221,15 @@ class FollowUpRepository implements FollowUpRepositoryInterface {
 	 * {@inheritdoc}
 	 */
 	public function consumeTicket( int $optInId, string $ticketHash, string $now ): ?array {
+		$wpdb = $this->wpdb;
+
 		if ( $ticketHash === '' ) {
 			return null;
 		}
 
-		$actionIds = $this->wpdb->get_col(
-			$this->wpdb->prepare(
+		$actionIds = $wpdb->get_col(
+			$wpdb->prepare(
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from $wpdb->prefix, no user input.
 				"SELECT action_id FROM {$this->table}
 				 WHERE optin_id = %d AND ticket_hash = %s AND ticket_expires >= %s AND status = %s",
 				$optInId,
@@ -224,8 +245,9 @@ class FollowUpRepository implements FollowUpRepositoryInterface {
 
 		// The conditional UPDATE is the arbiter: of two requests presenting
 		// the same ticket, only one sees affected rows > 0.
-		$affected = $this->wpdb->query(
-			$this->wpdb->prepare(
+		$affected = $wpdb->query(
+			$wpdb->prepare(
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from $wpdb->prefix, no user input.
 				"UPDATE {$this->table} SET ticket_hash = NULL, ticket_expires = NULL
 				 WHERE optin_id = %d AND ticket_hash = %s AND ticket_expires >= %s AND status = %s",
 				$optInId,
@@ -246,8 +268,11 @@ class FollowUpRepository implements FollowUpRepositoryInterface {
 	 * {@inheritdoc}
 	 */
 	public function expireLeases( string $now ): int {
-		$affected = $this->wpdb->query(
-			$this->wpdb->prepare(
+		$wpdb = $this->wpdb;
+
+		$affected = $wpdb->query(
+			$wpdb->prepare(
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from $wpdb->prefix, no user input.
 				"UPDATE {$this->table}
 				 SET status = %s, error_code = %s, retryable = 0, finished_at = %s, lease_until = NULL,
 				     ticket_hash = NULL, ticket_expires = NULL, updated_at = %s
@@ -268,8 +293,11 @@ class FollowUpRepository implements FollowUpRepositoryInterface {
 	 * {@inheritdoc}
 	 */
 	public function findDueOptInIds( string $now, string $pendingBefore, int $limit ): array {
-		$ids = $this->wpdb->get_col(
-			$this->wpdb->prepare(
+		$wpdb = $this->wpdb;
+
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names from $wpdb->prefix, no user input.
+		$ids = $wpdb->get_col(
+			$wpdb->prepare(
 				"SELECT DISTINCT f.optin_id FROM {$this->table} f
 				 INNER JOIN {$this->optInTable} o ON o.id = f.optin_id
 				 WHERE o.doubleoptin = 1
@@ -284,6 +312,7 @@ class FollowUpRepository implements FollowUpRepositoryInterface {
 				max( 1, $limit )
 			)
 		);
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 
 		return array_map( 'intval', (array) $ids );
 	}
@@ -292,8 +321,11 @@ class FollowUpRepository implements FollowUpRepositoryInterface {
 	 * {@inheritdoc}
 	 */
 	public function skipOpen( int $optInId, string $reason, string $now ): int {
-		$affected = $this->wpdb->query(
-			$this->wpdb->prepare(
+		$wpdb = $this->wpdb;
+
+		$affected = $wpdb->query(
+			$wpdb->prepare(
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from $wpdb->prefix, no user input.
 				"UPDATE {$this->table}
 				 SET status = %s, error_code = %s, retryable = 0, next_attempt_at = NULL, finished_at = %s, updated_at = %s
 				 WHERE optin_id = %d AND status IN (%s, %s)",
@@ -314,8 +346,11 @@ class FollowUpRepository implements FollowUpRepositoryInterface {
 	 * {@inheritdoc}
 	 */
 	public function deleteOrphans( int $limit ): int {
-		$affected = $this->wpdb->query(
-			$this->wpdb->prepare(
+		$wpdb = $this->wpdb;
+
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names from $wpdb->prefix, no user input.
+		$affected = $wpdb->query(
+			$wpdb->prepare(
 				// The derived table lets MySQL delete from a table it also
 				// reads in the sub-query, and carries the LIMIT that a
 				// multi-table DELETE does not accept.
@@ -326,6 +361,7 @@ class FollowUpRepository implements FollowUpRepositoryInterface {
 				max( 1, $limit )
 			)
 		);
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 
 		return is_int( $affected ) ? $affected : 0;
 	}
@@ -334,7 +370,9 @@ class FollowUpRepository implements FollowUpRepositoryInterface {
 	 * {@inheritdoc}
 	 */
 	public function deleteByOptIn( int $optInId ): int {
-		$affected = $this->wpdb->delete( $this->table, array( 'optin_id' => $optInId ), array( '%d' ) );
+		$wpdb = $this->wpdb;
+
+		$affected = $wpdb->delete( $this->table, array( 'optin_id' => $optInId ), array( '%d' ) );
 		return is_int( $affected ) ? $affected : 0;
 	}
 }

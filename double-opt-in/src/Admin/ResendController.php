@@ -66,7 +66,7 @@ class ResendController {
 				<?php echo ! empty( $title ) ? 'title="' . esc_attr( $title ) . '"' : ''; ?>
 				style="<?php echo $disabled ? 'opacity:.6;cursor:not-allowed;' : ''; ?>">
 				<?php
-				_e( 'Resend Confirmation Mail', 'double-opt-in' );
+				esc_html_e( 'Resend Confirmation Mail', 'double-opt-in' );
 				?>
 		</button>
 		<span class="doi-tooltip">

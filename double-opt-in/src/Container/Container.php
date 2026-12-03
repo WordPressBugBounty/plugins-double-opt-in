@@ -115,7 +115,7 @@ class Container implements ContainerInterface {
 	 *
 	 * @return void
 	 */
-	public function bind( string $abstract, $concrete = null, bool $shared = false ): void {
+	public function bind( string $abstract, $concrete = null, bool $shared = false ): void { // phpcs:ignore Universal.NamingConventions.NoReservedKeywordParameterNames.abstractFound -- public container API, renaming breaks named arguments
 		$concrete = $concrete ?? $abstract;
 
 		$this->bindings[ $abstract ] = array(
@@ -140,7 +140,7 @@ class Container implements ContainerInterface {
 	 *
 	 * @return void
 	 */
-	public function singleton( string $abstract, $concrete = null ): void {
+	public function singleton( string $abstract, $concrete = null ): void { // phpcs:ignore Universal.NamingConventions.NoReservedKeywordParameterNames.abstractFound -- public container API, renaming breaks named arguments
 		$this->bind( $abstract, $concrete, true );
 	}
 
@@ -152,7 +152,7 @@ class Container implements ContainerInterface {
 	 *
 	 * @return void
 	 */
-	public function factory( string $abstract, callable $factory ): void {
+	public function factory( string $abstract, callable $factory ): void { // phpcs:ignore Universal.NamingConventions.NoReservedKeywordParameterNames.abstractFound -- public container API, renaming breaks named arguments
 		$this->factories[ $abstract ] = $factory;
 		$this->log( 'Factory registered', array( 'abstract' => $abstract ) );
 	}
@@ -165,7 +165,7 @@ class Container implements ContainerInterface {
 	 *
 	 * @return void
 	 */
-	public function instance( string $abstract, $instance ): void {
+	public function instance( string $abstract, $instance ): void { // phpcs:ignore Universal.NamingConventions.NoReservedKeywordParameterNames.abstractFound -- public container API, renaming breaks named arguments
 		$this->instances[ $abstract ] = $instance;
 		$this->log( 'Instance registered', array( 'abstract' => $abstract ) );
 	}
@@ -238,7 +238,7 @@ class Container implements ContainerInterface {
 			return $this->resolve( $id );
 		}
 
-		throw new NotFoundException( "No binding found for: {$id}" );
+		throw new NotFoundException( esc_html( "No binding found for: {$id}" ) );
 	}
 
 	/**
@@ -254,22 +254,22 @@ class Container implements ContainerInterface {
 	/**
 	 * Resolve a class with automatic dependency injection.
 	 *
-	 * @param string $class The class name.
+	 * @param string $className The class name.
 	 *
 	 * @return object The resolved instance.
 	 * @throws NotFoundException If dependencies cannot be resolved.
 	 */
-	private function resolve( string $class ): object {
-		$reflector = new \ReflectionClass( $class );
+	private function resolve( string $className ): object {
+		$reflector = new \ReflectionClass( $className );
 
 		if ( ! $reflector->isInstantiable() ) {
-			throw new NotFoundException( "Class {$class} is not instantiable" );
+			throw new NotFoundException( esc_html( "Class {$className} is not instantiable" ) );
 		}
 
 		$constructor = $reflector->getConstructor();
 
 		if ( $constructor === null ) {
-			return new $class();
+			return new $className();
 		}
 
 		$dependencies = array();
@@ -281,11 +281,19 @@ class Container implements ContainerInterface {
 					$dependencies[] = $param->getDefaultValue();
 				} else {
 					throw new NotFoundException(
-						"Cannot resolve parameter {$param->getName()} for {$class}"
+						esc_html( "Cannot resolve parameter {$param->getName()} for {$className}" )
 					);
 				}
 			} else {
-				$typeName       = $type instanceof \ReflectionNamedType ? $type->getName() : (string) $type;
+				$typeName = $type instanceof \ReflectionNamedType ? $type->getName() : (string) $type;
+
+				// An optional dependency nobody registered falls back to its
+				// default instead of failing the whole resolution.
+				if ( $param->isDefaultValueAvailable() && ! $this->has( $typeName ) ) {
+					$dependencies[] = $param->getDefaultValue();
+					continue;
+				}
+
 				$dependencies[] = $this->get( $typeName );
 			}
 		}

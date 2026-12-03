@@ -70,8 +70,9 @@ class MailStatusServiceProvider implements BootableProviderInterface {
 			static function ( Container $c ) {
 				return new ConfirmationMailResender(
 					$c->get( OptInRepositoryInterface::class ),
-					static function ( int $formId ): array {
-						return (array) \forge12\contactform7\CF7DoubleOptIn\CF7DoubleOptIn::getInstance()->getParameter( $formId );
+					// The record's integration picks the settings store (DOI-7).
+					static function ( int $formId, string $integration = '' ): array {
+						return (array) \forge12\contactform7\CF7DoubleOptIn\CF7DoubleOptIn::getInstance()->getParameter( $formId, false, $integration );
 					},
 					$c->get( DoiMailHeaders::class )
 				);
@@ -162,8 +163,10 @@ class MailStatusServiceProvider implements BootableProviderInterface {
 			foreach ( $service->getAllFormsFlat() as $form ) {
 				if ( ! empty( $form['enabled'] ) && is_numeric( $form['id'] ?? null ) ) {
 					// The sender the mail really goes out with, which a subscription group may set.
-					$effective = FormConfigInheritance::apply( array( 'sender' => $service->getSettings( (int) $form['id'] )->sender ), (int) $form['id'] );
-					$senders[] = (string) $effective['sender'];
+					// The integration picks store and group: Gravity Forms form 7 is not post 7 (DOI-7).
+					$integration = isset( $form['integration'] ) && is_string( $form['integration'] ) ? $form['integration'] : '';
+					$effective   = FormConfigInheritance::apply( array( 'sender' => $service->getSettings( (int) $form['id'], $integration )->sender ), (int) $form['id'], $integration );
+					$senders[]   = (string) $effective['sender'];
 				}
 			}
 		}

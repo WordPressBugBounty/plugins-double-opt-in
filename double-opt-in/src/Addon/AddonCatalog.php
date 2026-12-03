@@ -144,6 +144,11 @@ final class AddonCatalog {
 				__( 'Webhooks', 'double-opt-in' ),
 				__( 'Sends a signed POST to your own URLs when an opt-in is confirmed, withdrawn or renewed. Connects Zapier, Make, n8n or your CRM, with retries.', 'double-opt-in' )
 			),
+			'brevo'                    => $entry(
+				'brevo',
+				__( 'Brevo', 'double-opt-in' ),
+				__( 'Adds confirmed opt-ins to a Brevo list per form or subscription group, with field mapping and retries. Unsubscribes are synchronised, the consent proof stays in WordPress.', 'double-opt-in' )
+			),
 			'subscription-groups'      => $entry(
 				'subscription-groups',
 				__( 'Subscription Groups', 'double-opt-in' ),

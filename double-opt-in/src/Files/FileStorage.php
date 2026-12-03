@@ -155,6 +155,40 @@ class FileStorage {
 	}
 
 	/**
+	 * Decode the OptIn `files` column into the stored paths.
+	 *
+	 * The column holds a serialized flat list of absolute paths (see
+	 * store()); an empty list after a confirmed hand-off. Anything that
+	 * is not a non-empty string is dropped. Shared by the delete cascade
+	 * and the privacy eraser so both read the column the same way.
+	 *
+	 * @since 5.16.0
+	 *
+	 * @param string $column Raw `files` column value.
+	 *
+	 * @return array<int,string>
+	 */
+	public static function pathsFromColumn( string $column ): array {
+		if ( $column === '' ) {
+			return array();
+		}
+
+		$decoded = maybe_unserialize( $column );
+		if ( ! is_array( $decoded ) ) {
+			return array();
+		}
+
+		return array_values(
+			array_filter(
+				$decoded,
+				static function ( $path ) {
+					return is_string( $path ) && $path !== '';
+				}
+			)
+		);
+	}
+
+	/**
 	 * Unlink every path that lives under the pending dir. Paths
 	 * outside it are silently rejected — defence-in-depth against
 	 * a future caller passing tainted strings into a delete primitive.
@@ -183,12 +217,14 @@ class FileStorage {
 			// path with all `..` resolved. If the result doesn't begin
 			// with our pending dir, the path is rejected — no matter
 			// what the caller passed in.
-			$realPath = @realpath( $path );
+			$realPath = @realpath( $path ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- realpath() warns under open_basedir; false is handled below.
 			if ( $realPath === false ) {
 				continue; // file already gone — idempotent
 			}
 
-			if ( ! str_starts_with( $realPath, $pendingDir ) ) {
+			// Compare whole segments: "<pending>-x/file" starts with "<pending>"
+			// as a string but lies outside it.
+			if ( ! str_starts_with( $realPath, rtrim( $pendingDir, '/\\' ) . DIRECTORY_SEPARATOR ) ) {
 				$this->logger->error(
 					'Refusing to unlink path outside pending dir',
 					array(
@@ -251,7 +287,7 @@ class FileStorage {
 
 		// Return canonical path — used by deletePaths() for the
 		// path-traversal check.
-		$real = @realpath( $pending );
+		$real = @realpath( $pending ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- realpath() warns under open_basedir; false is handled below.
 		return $real === false ? '' : $real;
 	}
 
@@ -270,8 +306,8 @@ class FileStorage {
 			$this->logger->warning(
 				'File rejected: MIME type not on allowlist',
 				array(
-					'plugin'  => 'double-opt-in',
-					'source'  => $source,
+					'plugin' => 'double-opt-in',
+					'source' => $source,
 				)
 			);
 			return null;
@@ -288,7 +324,7 @@ class FileStorage {
 			return $dest;
 		}
 
-		if ( @copy( $source, $dest ) ) {
+		if ( @copy( $source, $dest ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- failure is handled via the return value (error log below).
 			@unlink( $source );
 			return $dest;
 		}
@@ -312,7 +348,7 @@ class FileStorage {
 		$index    = trailingslashit( $dir ) . 'index.php';
 
 		if ( ! file_exists( $htaccess ) ) {
-			@file_put_contents(
+			@file_put_contents( // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- best effort, idempotent; retried on the next call.
 				$htaccess,
 				"# Forge12 DOI — never serve from this dir directly\n" .
 				"<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n" .
@@ -323,7 +359,7 @@ class FileStorage {
 		if ( ! file_exists( $index ) ) {
 			// Standard WP-style empty PHP file — silent in case the
 			// host's webserver serves index.php for directory requests.
-			@file_put_contents( $index, "<?php\n// Silence is golden.\n" );
+			@file_put_contents( $index, "<?php\n// Silence is golden.\n" ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- best effort, idempotent; retried on the next call.
 		}
 	}
 
@@ -338,7 +374,7 @@ class FileStorage {
 		}
 		$pending = trailingslashit( $uploads['basedir'] ) . self::SUBDIR . '/' . self::PENDING;
 
-		$real = @realpath( $pending );
+		$real = @realpath( $pending ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- realpath() warns under open_basedir; false is handled below.
 		return $real === false ? '' : $real;
 	}
 }

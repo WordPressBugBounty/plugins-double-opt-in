@@ -55,7 +55,10 @@ function createTableOptIn() {
         mail_status varchar(20) NOT NULL DEFAULT '',
         mail_error varchar(255) NOT NULL DEFAULT '',
         mail_status_at varchar(19) NOT NULL DEFAULT '',
-        PRIMARY KEY  (id)
+        integration varchar(32) NOT NULL DEFAULT '',
+        optout_token varchar(64) NOT NULL DEFAULT '',
+        PRIMARY KEY  (id),
+        KEY optout_token (optout_token)
     )";
 
 	dbDelta( $sql );
@@ -128,6 +131,8 @@ function onActivation( $network_wide = false ) {
 		$sites = get_sites( [ 'fields' => 'ids', 'number' => 0 ] );
 		foreach ( $sites as $site_id ) {
 			switch_to_blog( $site_id );
+			// Before the table exists: decides new vs. existing sub-site.
+			applyFreshInstallDefaults();
 			createTableOptin();
 			createTableOptinCategories();
 			createTableAuditLog();
@@ -208,6 +213,8 @@ add_action( 'wp_initialize_site', function ( $new_site ) {
 		return;
 	}
 	switch_to_blog( $new_site->blog_id );
+	// Before the table exists: a new sub-site starts with `delete` = 0.
+	applyFreshInstallDefaults();
 	createTableOptin();
 	createTableOptinCategories();
 	createTableAuditLog();

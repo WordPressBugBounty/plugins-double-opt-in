@@ -8,7 +8,10 @@
 
 namespace Forge12\DoubleOptIn\Service;
 
+use Forge12\DoubleOptIn\Container\Container;
 use Forge12\DoubleOptIn\Entity\OptIn;
+use Forge12\DoubleOptIn\Repository\OptInRepositoryInterface;
+use Forge12\DoubleOptIn\Repository\OptOutTokenRepositoryInterface;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -18,8 +21,37 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Class OptInLinkGenerator
  *
  * Generates various links related to OptIn operations.
+ *
+ * Since 5.16.0 the opt-out link carries the record's own opt-out token, not
+ * the confirmation hash (DOI-32). Everything else (confirmation and admin
+ * links, [doubleoptinhash]) keeps the hash.
  */
 class OptInLinkGenerator {
+
+	/**
+	 * Explicit token repository; null means "ask the container lazily".
+	 *
+	 * @var OptOutTokenRepositoryInterface|null
+	 */
+	private $tokens;
+
+	/**
+	 * Use this repository instead of the container's.
+	 *
+	 * A setter, not a constructor argument: add-ons construct this class
+	 * without arguments, and the container's autowiring cannot resolve an
+	 * optional interface parameter (it would throw on an unbound interface).
+	 *
+	 * @since 5.16.0
+	 *
+	 * @param OptOutTokenRepositoryInterface $tokens Token repository.
+	 *
+	 * @return $this
+	 */
+	public function useTokenRepository( OptOutTokenRepositoryInterface $tokens ): self {
+		$this->tokens = $tokens;
+		return $this;
+	}
 
 	/**
 	 * Generate the opt-in confirmation link.
@@ -55,7 +87,14 @@ class OptInLinkGenerator {
 	 * @return string The opt-out URL.
 	 */
 	public function generateOptOutLink( OptIn $optIn ): string {
-		if ( empty( $optIn->getHash() ) ) {
+		$token = $this->optOutTokenFor( $optIn );
+		if ( $token === '' ) {
+			// No token obtainable (repository without token support, column
+			// not created yet): the old hash link, which the resolver still
+			// accepts for records up to the cut-over.
+			$token = $optIn->getHash();
+		}
+		if ( $token === '' ) {
 			return '';
 		}
 
@@ -68,7 +107,49 @@ class OptInLinkGenerator {
 			$url = home_url();
 		}
 
-		return add_query_arg( 'optout', $optIn->getHash(), $url );
+		return add_query_arg( 'optout', $token, $url );
+	}
+
+	/**
+	 * The record's opt-out token; creates it when the row has none yet
+	 * (backfill not done). Never log the result.
+	 *
+	 * @since 5.16.0
+	 *
+	 * @param OptIn $optIn The OptIn entity.
+	 *
+	 * @return string The token, or '' when none can be obtained.
+	 */
+	public function optOutTokenFor( OptIn $optIn ): string {
+		$token = $optIn->getOptOutToken();
+		if ( $token !== '' || $optIn->getId() <= 0 ) {
+			return $token;
+		}
+
+		$tokens = $this->tokenRepository();
+
+		return $tokens !== null ? $tokens->ensureOptOutToken( $optIn->getId() ) : '';
+	}
+
+	/**
+	 * @return OptOutTokenRepositoryInterface|null
+	 */
+	private function tokenRepository(): ?OptOutTokenRepositoryInterface {
+		if ( $this->tokens !== null ) {
+			return $this->tokens;
+		}
+
+		try {
+			$container = Container::getInstance();
+			if ( ! $container->has( OptInRepositoryInterface::class ) ) {
+				return null;
+			}
+			$repository = $container->get( OptInRepositoryInterface::class );
+		} catch ( \Throwable $e ) {
+			return null;
+		}
+
+		return $repository instanceof OptOutTokenRepositoryInterface ? $repository : null;
 	}
 
 	/**

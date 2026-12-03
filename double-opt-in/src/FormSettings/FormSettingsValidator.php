@@ -25,10 +25,13 @@ class FormSettingsValidator {
 	 * @param FormSettingsDTO $settings The settings to validate.
 	 * @param int             $formId   The form being saved. With it, a value the form's subscription
 	 *                                  group supplies counts as present; 0 checks the settings alone.
+	 * @param string          $integration The form's integration (since 5.16.0), so the group of
+	 *                                     another integration's form with the same id does not count.
+	 *                                     Empty = by id, as before.
 	 *
 	 * @return array Array of validation errors. Empty if valid.
 	 */
-	public function validate( FormSettingsDTO $settings, int $formId = 0 ): array {
+	public function validate( FormSettingsDTO $settings, int $formId = 0, string $integration = '' ): array {
 		$errors = array();
 
 		// Only validate if enabled
@@ -40,7 +43,7 @@ class FormSettingsValidator {
 		// completeness-gate share one source of truth (plan/doi-completeness-gate.md §2.1).
 		// The DTO returns stable string IDs; we map them to translatable messages here.
 		$missing = $formId > 0
-			? FormConfigInheritance::missingRequiredFields( $settings, $formId )
+			? FormConfigInheritance::missingRequiredFields( $settings, $formId, $integration )
 			: $settings->getMissingRequiredFields();
 		foreach ( $missing as $field ) {
 			$errors[ $field ] = $this->messageForMissingField( $field );
@@ -278,7 +281,7 @@ class FormSettingsValidator {
 
 		// Otherwise sanitize as email
 		$email = sanitize_email( $value );
-		return $email ?: $value;
+		return $email ? $email : $value;
 	}
 
 	/**

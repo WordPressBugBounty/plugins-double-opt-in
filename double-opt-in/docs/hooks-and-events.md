@@ -342,6 +342,7 @@ add_action( 'f12_cf7_doubleoptin_register_event_listeners', function ( $dispatch
 |--------|-----------|--------|-------------|
 | `f12_cf7_doubleoptin_body` | `$body` (string) | `string` | Modify the opt-in confirmation email body |
 | `f12_doi_mail_headers` | `$headers` (string[] header lines), `$optInId` (int), `$kind` (`confirmation`, `resend` or `reminder`) | `string[]` | Add or change headers of the double opt-in's own mails — whichever integration sends them. Other mails of the same request are not passed through. Line breaks inside a line are removed. Without a callback the mail is left exactly as built (since 5.8.0) |
+| `f12_doi_email_html_lang` | `$lang` (string, BCP 47 tag such as `de-DE`), `$locale` (string, WordPress locale such as `de_DE_formal`) | `string` | Change the `lang` attribute of mails built from blocks (email templates, setup assistant). Defaults to the site language with WordPress variants like `formal` dropped; a value that is no valid language tag is ignored |
 | `f12-cf7-doubleoptin-cf7-args` | `$args` (array) | `array` | Modify mail arguments (subject, body, headers, attachments) |
 | `f12_cf7_doubleoptin_files_mail_1` | `$include` (bool), `$optIn` | `bool` | Include file attachments in the first confirmation mail |
 | `f12_cf7_doubleoptin_files_mail_2` | `$include` (bool), `$optIn` | `bool` | Include file attachments in the second confirmation mail |

@@ -43,6 +43,8 @@ class OptIn {
 	private string $formRef        = '';
 	private int $reminderSentAt    = 0;
 	private string $mailReminder   = '';
+	private string $integration    = '';
+	private string $optOutToken    = '';
 
 	/**
 	 * Private constructor - use static factory methods.
@@ -101,6 +103,8 @@ class OptIn {
 		$optIn->formRef        = (string) ( $data['form_ref'] ?? '' );
 		$optIn->reminderSentAt = self::parseTimestamp( $data['reminder_sent_at'] ?? 0 );
 		$optIn->mailReminder   = (string) ( $data['mail_reminder'] ?? '' );
+		$optIn->integration    = self::normaliseIntegration( (string) ( $data['integration'] ?? '' ) );
+		$optIn->optOutToken    = (string) ( $data['optout_token'] ?? '' );
 
 		return $optIn;
 	}
@@ -144,6 +148,8 @@ class OptIn {
 			'form_ref'            => $this->formRef,
 			'reminder_sent_at'    => $this->reminderSentAt > 0 ? gmdate( 'Y-m-d H:i:s', $this->reminderSentAt ) : '',
 			'mail_reminder'       => $this->mailReminder,
+			'integration'         => $this->integration,
+			'optout_token'        => $this->optOutToken,
 		);
 	}
 
@@ -355,6 +361,46 @@ class OptIn {
 	}
 
 	/**
+	 * Identifier of the form integration that stored the record
+	 * (`cf7`, `gravityforms`, `elementor`, …). Empty for records stored
+	 * before 5.16.0 that the backfill could not attribute.
+	 *
+	 * @since 5.16.0
+	 */
+	public function getIntegration(): string {
+		return $this->integration;
+	}
+
+	/**
+	 * Secret for the opt-out link, separate from the confirmation hash.
+	 * Empty until the backfill or ensureOptOutToken() reached the row.
+	 * Never log it and never pass it into events or webhooks.
+	 *
+	 * @since 5.16.0
+	 */
+	public function getOptOutToken(): string {
+		return $this->optOutToken;
+	}
+
+	/**
+	 * Whether the record belongs to the given integration, judged by the
+	 * stored column alone.
+	 *
+	 * @since 5.16.0
+	 *
+	 * @param string $type Integration identifier.
+	 *
+	 * @return bool|null True/false when the column is set, null when it is
+	 *                   empty and the caller has to fall back to guessing.
+	 */
+	public function matchesIntegration( string $type ): ?bool {
+		if ( $this->integration === '' ) {
+			return null;
+		}
+		return $this->integration === $type;
+	}
+
+	/**
 	 * Check if a reminder has already been sent.
 	 *
 	 * @return bool
@@ -543,6 +589,36 @@ class OptIn {
 		return $clone;
 	}
 
+	/**
+	 * @since 5.16.0
+	 */
+	public function withIntegration( string $integration ): self {
+		$clone              = clone $this;
+		$clone->integration = self::normaliseIntegration( $integration );
+		return $clone;
+	}
+
+	/**
+	 * @since 5.16.0
+	 */
+	public function withOptOutToken( string $token ): self {
+		$clone              = clone $this;
+		$clone->optOutToken = $token;
+		return $clone;
+	}
+
+	/**
+	 * Fit the identifier into the varchar(32) column — a longer value would
+	 * make the INSERT fail under strict SQL mode and lose the opt-in.
+	 *
+	 * @param string $integration Raw identifier.
+	 *
+	 * @return string
+	 */
+	private static function normaliseIntegration( string $integration ): string {
+		return substr( trim( $integration ), 0, 32 );
+	}
+
 	// =========================================================================
 	// MUTABLE SETTERS (for BC compatibility)
 	// =========================================================================
@@ -580,5 +656,12 @@ class OptIn {
 	 */
 	public function setIpConfirmation( string $ip ): void {
 		$this->ipConfirmation = $ip;
+	}
+
+	/**
+	 * @internal Repository only — set after the INSERT.
+	 */
+	public function setOptOutToken( string $token ): void {
+		$this->optOutToken = $token;
 	}
 }

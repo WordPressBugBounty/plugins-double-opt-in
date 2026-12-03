@@ -105,7 +105,8 @@ class SetupMailComposer {
 				'textColor'       => $colors['text'],
 				'linkColor'       => $colors['button'],
 				'contentWidth'    => '600',
-			)
+			),
+			$this->subject()
 		);
 	}
 

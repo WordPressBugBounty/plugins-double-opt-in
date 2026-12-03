@@ -16,10 +16,13 @@ use Forge12\DoubleOptIn\FormSettings\FormSettingsDTO;
 use Forge12\DoubleOptIn\FormSettings\FormSettingsService;
 use Forge12\DoubleOptIn\FormSettings\FormSettingsValidator;
 use Forge12\DoubleOptIn\Integration\SubmittedContent;
+use Forge12\DoubleOptIn\Repository\ExpiredOptInCounterInterface;
 use Forge12\DoubleOptIn\Service\ConfirmationMailResender;
 use Forge12\DoubleOptIn\Service\ResendResult;
+use Forge12\DoubleOptIn\Service\RetentionPolicy;
 use Forge12\DoubleOptIn\Subscription\SubscriptionGroups;
 use Forge12\Shared\LoggerInterface;
+use forge12\contactform7\CF7DoubleOptIn\CF7DoubleOptIn;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -44,14 +47,22 @@ class AdminRestController {
 	private FormSettingsService $formService;
 	private FormSettingsValidator $formValidator;
 
+	/**
+	 * Counts the rows the next cleanup run would delete. Null when no
+	 * repository is available; the preview then reports no count.
+	 */
+	private ?ExpiredOptInCounterInterface $expiredCounter;
+
 	public function __construct(
 		LoggerInterface $logger,
 		FormSettingsService $formService,
-		FormSettingsValidator $formValidator
+		FormSettingsValidator $formValidator,
+		?ExpiredOptInCounterInterface $expiredCounter = null
 	) {
-		$this->logger        = $logger;
-		$this->formService   = $formService;
-		$this->formValidator = $formValidator;
+		$this->logger         = $logger;
+		$this->formService    = $formService;
+		$this->formValidator  = $formValidator;
+		$this->expiredCounter = $expiredCounter;
 	}
 
 	/**
@@ -116,6 +127,8 @@ class AdminRestController {
 		);
 
 		// ── Subscription groups (read-only; managed by an add-on) ──
+		// @deprecated 5.16.0 Transition for older add-on versions (DOI-61);
+		// empty once `f12_doi_optins_legacy_group_filter` returns false.
 		register_rest_route(
 			self::API_NAMESPACE,
 			'/subscription-groups',
@@ -272,6 +285,17 @@ class AdminRestController {
 			array(
 				'methods'             => \WP_REST_Server::EDITABLE,
 				'callback'            => array( $this, 'updateSettings' ),
+				'permission_callback' => array( $this, 'checkPermission' ),
+			)
+		);
+
+		// Read-only: how many opt-ins the next cleanup run would delete.
+		register_rest_route(
+			self::API_NAMESPACE,
+			'/settings/retention-preview',
+			array(
+				'methods'             => \WP_REST_Server::READABLE,
+				'callback'            => array( $this, 'getRetentionPreview' ),
 				'permission_callback' => array( $this, 'checkPermission' ),
 			)
 		);
@@ -634,8 +658,8 @@ class AdminRestController {
 		global $wpdb;
 		$table = $wpdb->prefix . 'f12_cf7_doubleoptin';
 
-		$total     = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table}" );
-		$confirmed = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table} WHERE doubleoptin = 1" );
+		$total     = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table}" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from $wpdb->prefix, no user input
+		$confirmed = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table} WHERE doubleoptin = 1" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from $wpdb->prefix, no user input
 		$revoked   = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table} WHERE " . self::REVOKED_SQL ); // phpcs:ignore WordPress.DB.PreparedSQL -- fixed SQL, no input.
 		$pending   = max( 0, $total - $confirmed - $revoked );
 		$rate      = $total > 0 ? round( ( $confirmed / $total ) * 100, 1 ) : 0;
@@ -645,7 +669,7 @@ class AdminRestController {
 		// conversion-rate card moved into addon-analytics, which
 		// renders them at the `dashboard.widget` mount point.
 		$recent = $wpdb->get_results(
-			"SELECT id, email, cf_form_id, doubleoptin, createtime, ipaddr_optout, optouttime FROM {$table} ORDER BY id DESC LIMIT 5",
+			"SELECT id, email, cf_form_id, doubleoptin, createtime, ipaddr_optout, optouttime FROM {$table} ORDER BY id DESC LIMIT 5", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from $wpdb->prefix, no user input
 			ARRAY_A
 		);
 
@@ -664,7 +688,7 @@ class AdminRestController {
 			'pending'        => $pending,
 			'revoked'        => $revoked,
 			'conversionRate' => $rate,
-			'recentOptins'   => $recent ?: array(),
+			'recentOptins'   => $recent ? $recent : array(),
 		);
 
 		/**
@@ -720,8 +744,27 @@ class AdminRestController {
 	 * Subscription groups for the filter in the opt-in list. `available`
 	 * is false when no add-on provides groups, so the SPA hides the
 	 * controls instead of showing an empty filter.
+	 *
+	 * @deprecated 5.16.0 Kept for add-on versions that predate the neutral
+	 *             extension points (DOI-61). Reports nothing once
+	 *             `f12_doi_optins_legacy_group_filter` returns false, so the
+	 *             SPA hides its own dropdown and the add-on's
+	 *             `optins.toolbar` control takes over.
 	 */
 	public function getSubscriptionGroups( \WP_REST_Request $request ): \WP_REST_Response {
+		if ( ! self::legacyGroupFilterEnabled() ) {
+			return new \WP_REST_Response(
+				array(
+					'success' => true,
+					'data'    => array(
+						'available' => false,
+						'groups'    => array(),
+					),
+				),
+				200
+			);
+		}
+
 		$groups = array();
 		foreach ( SubscriptionGroups::resolver()->groups() as $group ) {
 			$groups[] = array(
@@ -743,9 +786,32 @@ class AdminRestController {
 		);
 	}
 
+	/**
+	 * Whether the Core still applies the subscription-group filter from
+	 * 5.12.0 (`group` parameter, `/subscription-groups`, SPA dropdown).
+	 *
+	 * @deprecated 5.16.0 Transition switch for DOI-61. An add-on that
+	 *             narrows the list through `f12_doi_rest_optins_query`
+	 *             returns false here.
+	 */
+	private static function legacyGroupFilterEnabled(): bool {
+		/**
+		 * Filters whether the Core keeps its built-in subscription-group
+		 * filter for the opt-in list.
+		 *
+		 * @since 5.16.0
+		 * @deprecated 5.16.0 Transition only (DOI-61).
+		 *
+		 * @param bool $enabled Default true.
+		 */
+		return (bool) apply_filters( 'f12_doi_optins_legacy_group_filter', true );
+	}
+
 	public function getOptins( \WP_REST_Request $request ): \WP_REST_Response {
-		$page     = max( 1, (int) $request->get_param( 'page' ) ?: 1 );
-		$perPage  = max( 1, min( 100, (int) $request->get_param( 'per_page' ) ?: 20 ) );
+		$page     = (int) $request->get_param( 'page' );
+		$page     = max( 1, $page ? $page : 1 );
+		$perPage  = (int) $request->get_param( 'per_page' );
+		$perPage  = max( 1, min( 100, $perPage ? $perPage : 20 ) );
 		$search   = sanitize_text_field( $request->get_param( 'search' ) ?? '' );
 		$category = $request->get_param( 'category' );
 		$status   = sanitize_text_field( $request->get_param( 'status' ) ?? '' );
@@ -780,11 +846,30 @@ class AdminRestController {
 		if ( $formId !== null && $formId !== '' ) {
 			$where[]  = 'cf_form_id = %d';
 			$params[] = (int) $formId;
+
+			// Since 5.16.0 the form can be named with its integration:
+			// Gravity Forms form 7 is not CF7 form 7 (DOI-7). Records the
+			// backfill could not attribute stay in, as in the group filter.
+			// Only registered integrations count; anything else filters by id
+			// alone, as before.
+			$integration = sanitize_key( (string) ( $request->get_param( 'integration' ) ?? '' ) );
+			if ( '' !== $integration && \Forge12\DoubleOptIn\Integration\FormIntegrationRegistry::getInstance()->has( $integration ) ) {
+				$where[]  = "(integration = %s OR integration = '')";
+				$params[] = $integration;
+			}
 		}
 
 		// Subscription group (5.12.0). An unknown key selects nothing, so a
 		// stale link can never widen into the unfiltered list.
-		$groupKey = sanitize_text_field( (string) ( $request->get_param( 'group' ) ?? '' ) );
+		//
+		// @deprecated 5.16.0 Subscription groups are an add-on feature and
+		// move into addon-subscription-groups (DOI-61, wp.org Guideline 5).
+		// The add-on narrows the list via `f12_doi_rest_optins_query` and
+		// returns false from `f12_doi_optins_legacy_group_filter`; this
+		// branch only stays for older add-on versions.
+		$groupKey = self::legacyGroupFilterEnabled()
+			? sanitize_text_field( (string) ( $request->get_param( 'group' ) ?? '' ) )
+			: '';
 		if ( $groupKey !== '' ) {
 			$group = SubscriptionGroups::resolver()->findGroup( $groupKey );
 			if ( $group === null ) {
@@ -812,20 +897,24 @@ class AdminRestController {
 			$params        = array_merge( $params, $problems );
 		}
 
+		// Conditions from add-ons (5.16.0): fragments with placeholders plus
+		// their values; invalid results are discarded, prepare() stays here.
+		list( $where, $params ) = OptInsQueryFilter::apply( $where, $params, $request );
+
 		$whereClause = implode( ' AND ', $where );
 
 		// Count
 		$countQuery = "SELECT COUNT(*) FROM {$table} WHERE {$whereClause}";
 		if ( ! empty( $params ) ) {
-			$countQuery = $wpdb->prepare( $countQuery, $params );
+			$countQuery = $wpdb->prepare( $countQuery, $params ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- WHERE built from fixed fragments with placeholders, values bound via $params
 		}
-		$total = (int) $wpdb->get_var( $countQuery );
+		$total = (int) $wpdb->get_var( $countQuery ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- WHERE built from fixed fragments with placeholders, values bound via $params
 
 		// Fetch
 		$offset    = ( $page - 1 ) * $perPage;
 		$query     = "SELECT * FROM {$table} WHERE {$whereClause} ORDER BY id DESC LIMIT %d OFFSET %d";
 		$allParams = array_merge( $params, array( $perPage, $offset ) );
-		$rows      = $wpdb->get_results( $wpdb->prepare( $query, $allParams ), ARRAY_A );
+		$rows      = $wpdb->get_results( $wpdb->prepare( $query, $allParams ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- WHERE built from fixed fragments with placeholders, values bound via $allParams
 
 		$optins = array();
 		foreach ( $rows as $row ) {
@@ -852,7 +941,7 @@ class AdminRestController {
 		$id    = (int) $request->get_param( 'id' );
 		$table = $wpdb->prefix . 'f12_cf7_doubleoptin';
 
-		$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE id = %d", $id ), ARRAY_A );
+		$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE id = %d", $id ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from $wpdb->prefix, no user input
 
 		if ( ! $row ) {
 			return new \WP_REST_Response(
@@ -913,7 +1002,7 @@ class AdminRestController {
 		// can fire with a payload that lets listeners reach into
 		// integration storage. ARRAY_A — listener-friendly.
 		$row  = $wpdb->get_row(
-			$wpdb->prepare( "SELECT id, hash, content, files, cf_form_id FROM {$table} WHERE id = %d", $id ),
+			$wpdb->prepare( "SELECT id, hash, email, content, files, cf_form_id FROM {$table} WHERE id = %d", $id ), // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from $wpdb->prefix, no user input
 			ARRAY_A
 		);
 		$hash = is_array( $row ) ? ( $row['hash'] ?? null ) : null;
@@ -944,13 +1033,15 @@ class AdminRestController {
 		// dispatching an event for a no-op deletion would mislead any
 		// listener doing aggregate counting / file cleanup.
 		if ( $hash && (int) $result > 0 ) {
-			$cleanup = new \forge12\contactform7\CF7DoubleOptIn\CleanUp(
+			$cleanup       = new \forge12\contactform7\CF7DoubleOptIn\CleanUp(
 				\Forge12\Shared\Logger::getInstance()
 			);
+			$currentUserId = get_current_user_id();
 			$cleanup->dispatchOptInDeletedEvent(
 				(string) $hash,
 				'manual_rest',
-				get_current_user_id() ?: null
+				$currentUserId ? $currentUserId : null,
+				is_array( $row ) ? (string) ( $row['email'] ?? '' ) : ''
 			);
 		}
 
@@ -958,6 +1049,7 @@ class AdminRestController {
 			AuditLogger::TYPE_SETTINGS,
 			AuditLogger::SEVERITY_INFO,
 			sprintf(
+				/* translators: %d: opt-in ID. */
 				__( 'Opt-in #%d deleted.', 'double-opt-in' ),
 				$id
 			)
@@ -1001,7 +1093,7 @@ class AdminRestController {
 		$id    = (int) $request->get_param( 'id' );
 		$table = $wpdb->prefix . 'f12_cf7_doubleoptin';
 
-		$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE id = %d", $id ), ARRAY_A );
+		$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE id = %d", $id ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from $wpdb->prefix, no user input
 
 		if ( ! $row ) {
 			return new \WP_REST_Response(
@@ -1058,6 +1150,7 @@ class AdminRestController {
 			AuditLogger::TYPE_EMAIL,
 			AuditLogger::SEVERITY_INFO,
 			sprintf(
+				/* translators: %d: opt-in ID. */
 				__( 'Confirmation email resent for opt-in #%d.', 'double-opt-in' ),
 				$id
 			)
@@ -1093,7 +1186,7 @@ class AdminRestController {
 		$id    = (int) $request->get_param( 'id' );
 		$table = $wpdb->prefix . 'f12_cf7_doubleoptin';
 
-		$row = $wpdb->get_row( $wpdb->prepare( "SELECT id, hash, doubleoptin FROM {$table} WHERE id = %d", $id ), ARRAY_A );
+		$row = $wpdb->get_row( $wpdb->prepare( "SELECT id, hash, doubleoptin FROM {$table} WHERE id = %d", $id ), ARRAY_A ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from $wpdb->prefix, no user input
 
 		if ( ! $row ) {
 			return new \WP_REST_Response(
@@ -1193,8 +1286,9 @@ class AdminRestController {
 					continue;
 				}
 
-				$dto                   = $this->formService->getSettings( $storageId );
-				$missing               = \Forge12\DoubleOptIn\FormSettings\FormConfigInheritance::missingRequiredFields( $dto, $storageId );
+				// The integration picks the settings store (DOI-7).
+				$dto                   = $this->formService->getSettings( $storageId, (string) $integrationKey );
+				$missing               = \Forge12\DoubleOptIn\FormSettings\FormConfigInheritance::missingRequiredFields( $dto, $storageId, (string) $integrationKey );
 				$form['isComplete']    = empty( $missing );
 				$form['missingFields'] = array_values( $missing );
 
@@ -1293,7 +1387,9 @@ class AdminRestController {
 		// (plan §2.2). Same shape as FormSettingsController; both
 		// endpoints must enforce the same gate so the React UI sees
 		// uniform behaviour whichever path it happens to use.
-		$oldSettings = $this->formService->getSettings( $storageId );
+		// The integration picks the settings store: Gravity Forms form 7 is
+		// not post 7 (DOI-7). Without a store of its own, post meta as before.
+		$oldSettings = $this->formService->getSettings( $storageId, $integration );
 		$wasEnabled  = $oldSettings->enabled;
 
 		// Sanitize and create DTO
@@ -1301,7 +1397,7 @@ class AdminRestController {
 		$settings     = $this->formValidator->sanitize( $settingsData );
 
 		// Completeness-gate
-		$missingRequired = \Forge12\DoubleOptIn\FormSettings\FormConfigInheritance::missingRequiredFields( $settings, $storageId );
+		$missingRequired = \Forge12\DoubleOptIn\FormSettings\FormConfigInheritance::missingRequiredFields( $settings, $storageId, $integration );
 		$autoDisabled    = false;
 
 		if ( $settings->enabled && ! empty( $missingRequired ) ) {
@@ -1326,7 +1422,7 @@ class AdminRestController {
 		}
 
 		// Format-only validation (sender email format, page/category existence)
-		$errors = $this->formValidator->validate( $settings, $storageId );
+		$errors = $this->formValidator->validate( $settings, $storageId, $integration );
 		if ( ! empty( $errors ) ) {
 			return new \WP_REST_Response(
 				array(
@@ -1348,7 +1444,7 @@ class AdminRestController {
 		 */
 		$settings = apply_filters( 'f12_doi_rest_form_settings_save', $settings, $storageId, $settingsData );
 
-		$result = $this->formService->saveSettings( $storageId, $settings );
+		$result = $this->formService->saveSettings( $storageId, $settings, $integration );
 
 		if ( ! $result ) {
 			return new \WP_REST_Response(
@@ -1386,15 +1482,15 @@ class AdminRestController {
 
 		// Completeness-gate before toggle-to-enabled (plan §2.3).
 		// Toggling-to-disabled is always allowed.
-		$currentSettings = $this->formService->getSettings( $storageId );
+		$currentSettings = $this->formService->getSettings( $storageId, $integration );
 		if ( ! $currentSettings->enabled ) {
-			$missing = \Forge12\DoubleOptIn\FormSettings\FormConfigInheritance::missingRequiredFields( $currentSettings, $storageId );
+			$missing = \Forge12\DoubleOptIn\FormSettings\FormConfigInheritance::missingRequiredFields( $currentSettings, $storageId, $integration );
 			if ( ! empty( $missing ) ) {
 				return $this->incompleteConfigResponse( $missing );
 			}
 		}
 
-		$newState = $this->formService->toggleEnabled( $storageId );
+		$newState = $this->formService->toggleEnabled( $storageId, $integration );
 
 		do_action( 'f12_doi_form_toggled', $formId, $newState, $integration );
 
@@ -1640,6 +1736,46 @@ class AdminRestController {
 		);
 	}
 
+	/**
+	 * How many opt-ins the next scheduled cleanup would delete, per status.
+	 *
+	 * Reads the same settings source as CleanUp (CF7DoubleOptIn::getSettings())
+	 * and computes the cutoff with RetentionPolicy, which CleanUp uses too.
+	 * Only counts are returned, no row data.
+	 *
+	 * @since 5.16.0
+	 */
+	public function getRetentionPreview( \WP_REST_Request $request ): \WP_REST_Response {
+		$settings = (array) CF7DoubleOptIn::getInstance()->getSettings();
+
+		$data     = array();
+		$statuses = array(
+			'confirmed'   => true,
+			'unconfirmed' => false,
+		);
+		foreach ( $statuses as $key => $confirmed ) {
+			$cutoff = RetentionPolicy::cutoffForSettings( $settings, $confirmed );
+			$count  = null;
+			if ( null !== $cutoff && null !== $this->expiredCounter ) {
+				$count = $this->expiredCounter->countOlderThan( $cutoff, $confirmed );
+			}
+
+			$data[ $key ] = array(
+				'enabled' => null !== $cutoff,
+				'count'   => null === $cutoff ? 0 : $count,
+				'cutoff'  => null === $cutoff ? null : RetentionPolicy::cutoffDateTime( $cutoff ),
+			);
+		}
+
+		return new \WP_REST_Response(
+			array(
+				'success' => true,
+				'data'    => $data,
+			),
+			200
+		);
+	}
+
 	public function getPages( \WP_REST_Request $request ): \WP_REST_Response {
 		$pages = $this->formService->getAvailablePages();
 
@@ -1698,6 +1834,7 @@ class AdminRestController {
 		$catTable   = $wpdb->prefix . 'f12_cf7_doubleoptin_categories';
 		$optinTable = $wpdb->prefix . 'f12_cf7_doubleoptin';
 
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names from $wpdb->prefix, no user input
 		$categories = $wpdb->get_results(
 			"SELECT c.*, COALESCE(o.cnt, 0) as optin_count
 			 FROM {$catTable} c
@@ -1705,11 +1842,12 @@ class AdminRestController {
 			 ORDER BY c.name ASC",
 			ARRAY_A
 		);
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 
 		return new \WP_REST_Response(
 			array(
 				'success' => true,
-				'data'    => $categories ?: array(),
+				'data'    => $categories ? $categories : array(),
 			),
 			200
 		);
@@ -1839,8 +1977,8 @@ class AdminRestController {
 		global $wpdb;
 		$table = $wpdb->prefix . 'f12_cf7_doubleoptin';
 
-		$total       = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table}" );
-		$confirmed   = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table} WHERE doubleoptin = 1" );
+		$total       = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table}" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from $wpdb->prefix, no user input
+		$confirmed   = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table} WHERE doubleoptin = 1" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name from $wpdb->prefix, no user input
 		$unconfirmed = $total - $confirmed;
 
 		return new \WP_REST_Response(
@@ -1883,6 +2021,7 @@ class AdminRestController {
 			AuditLogger::TYPE_SETTINGS,
 			AuditLogger::SEVERITY_WARNING,
 			sprintf(
+				/* translators: %s: cleanup scope. */
 				__( 'Database cleaned (scope: %s).', 'double-opt-in' ),
 				$scope
 			)
@@ -1917,13 +2056,16 @@ class AdminRestController {
 	// ═══════════════════════════════════════════════════════════════
 
 	public function getAuditEvents( \WP_REST_Request $request ): \WP_REST_Response {
-		$result = AuditLogger::getEvents(
+		$period  = $request->get_param( 'period' );
+		$page    = $request->get_param( 'page' );
+		$perPage = $request->get_param( 'per_page' );
+		$result  = AuditLogger::getEvents(
 			array(
-				'period'   => (int) ( $request->get_param( 'period' ) ?: 30 ),
+				'period'   => (int) ( $period ? $period : 30 ),
 				'type'     => $request->get_param( 'type' ) ?? '',
 				'severity' => $request->get_param( 'severity' ) ?? '',
-				'page'     => (int) ( $request->get_param( 'page' ) ?: 1 ),
-				'per_page' => (int) ( $request->get_param( 'per_page' ) ?: 15 ),
+				'page'     => (int) ( $page ? $page : 1 ),
+				'per_page' => (int) ( $perPage ? $perPage : 15 ),
 			)
 		);
 
@@ -1937,7 +2079,8 @@ class AdminRestController {
 	}
 
 	public function getAuditSummary( \WP_REST_Request $request ): \WP_REST_Response {
-		$period  = (int) ( $request->get_param( 'period' ) ?: 30 );
+		$period  = $request->get_param( 'period' );
+		$period  = (int) ( $period ? $period : 30 );
 		$summary = AuditLogger::getSummary( $period );
 
 		return new \WP_REST_Response(
@@ -2268,7 +2411,8 @@ class AdminRestController {
 	 * @return array{key:string, label:string}|null
 	 */
 	private function subscriptionOfRow( array $row ): ?array {
-		$group = SubscriptionGroups::resolver()->groupForForm(
+		$group = SubscriptionGroups::groupForFormOf(
+			$this->integrationOfRow( $row ),
 			(int) ( $row['cf_form_id'] ?? 0 ),
 			(string) ( $row['form_ref'] ?? '' )
 		);
@@ -2288,7 +2432,8 @@ class AdminRestController {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function linkedOptIns( array $row ): array {
-		$group = SubscriptionGroups::resolver()->groupForForm(
+		$group = SubscriptionGroups::groupForFormOf(
+			$this->integrationOfRow( $row ),
 			(int) ( $row['cf_form_id'] ?? 0 ),
 			(string) ( $row['form_ref'] ?? '' )
 		);
@@ -2328,15 +2473,52 @@ class AdminRestController {
 		return $linked;
 	}
 
-	private function formatOptinRow( array $row, bool $detailed = false ): array {
-		$post = get_post( (int) $row['cf_form_id'] );
+	/**
+	 * The integration a record names (column since 5.16.0), '' for records
+	 * the backfill could not attribute.
+	 *
+	 * @param array<string, mixed> $row The opt-in row.
+	 */
+	private function integrationOfRow( array $row ): string {
+		return isset( $row['integration'] ) && is_string( $row['integration'] ) ? sanitize_key( $row['integration'] ) : '';
+	}
 
+	/**
+	 * The name of the form a record came from.
+	 *
+	 * A record whose integration keeps its forms outside of posts (5.16.0)
+	 * asks that integration: Gravity Forms form 7 is not the post with id 7
+	 * (DOI-7). Everything else — post-based integrations, records written
+	 * before the column existed — keeps the post title, as before.
+	 *
+	 * @param array<string, mixed> $row The opt-in row.
+	 */
+	private function formNameOfRow( array $row ): string {
+		$formId      = (int) $row['cf_form_id'];
+		$integration = $this->integrationOfRow( $row );
+
+		if ( '' !== $integration ) {
+			$instance = \Forge12\DoubleOptIn\Integration\FormIntegrationRegistry::getInstance()->get( $integration );
+			if ( $instance instanceof \Forge12\DoubleOptIn\Integration\ProvidesFormSettingsStoreInterface ) {
+				$title = $instance->getFormTitle( $formId );
+
+				// Never borrow the title of a post with the same id.
+				return '' !== $title ? $title : sprintf( '#%d', $formId );
+			}
+		}
+
+		$post = get_post( $formId );
+
+		return $post ? $post->post_title : sprintf( '#%d', $formId );
+	}
+
+	private function formatOptinRow( array $row, bool $detailed = false ): array {
 		$data = array(
 			'id'         => (int) $row['id'],
 			'hash'       => $row['hash'],
 			'email'      => $row['email'],
 			'formId'     => (int) $row['cf_form_id'],
-			'formName'   => $post ? $post->post_title : sprintf( '#%d', $row['cf_form_id'] ),
+			'formName'   => $this->formNameOfRow( $row ),
 			'category'   => (int) $row['category'],
 			'confirmed'  => (int) $row['doubleoptin'] === 1,
 			// Consent withdrawn via the opt-out (5.9.0). Not "pending".
@@ -2710,7 +2892,7 @@ class AdminRestController {
 						$mountPoints[ $mountId ] = $names;
 					}
 				}
-				$entry['ui']['mountPoints'] = $mountPoints ?: new \stdClass();
+				$entry['ui']['mountPoints'] = $mountPoints ? $mountPoints : new \stdClass();
 			}
 
 			// Sidebar nav contributions — pure data, no React component

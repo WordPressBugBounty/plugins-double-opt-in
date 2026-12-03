@@ -28,26 +28,32 @@ class OptInDeletedEvent extends Event {
 	private string $email;
 	private string $deletedBy;
 	private int $rowsDeleted;
+	private string $reason;
 
 	/**
 	 * Constructor.
 	 *
 	 * @param string $hash        The opt-in hash.
 	 * @param string $email       The subscriber email.
-	 * @param string $deletedBy   Who deleted it (admin, cron, user).
+	 * @param string $deletedBy   Who deleted it (user ID as string, or `system`).
 	 * @param int    $rowsDeleted Number of rows deleted.
+	 * @param string $reason      Why it was deleted (`manual`, `manual_rest`,
+	 *                            `cron_expired_<status>`). Empty when unknown.
+	 *                            Optional since 5.16.0.
 	 */
 	public function __construct(
 		string $hash,
 		string $email,
 		string $deletedBy,
-		int $rowsDeleted = 1
+		int $rowsDeleted = 1,
+		string $reason = ''
 	) {
 		parent::__construct();
 		$this->hash        = $hash;
 		$this->email       = $email;
 		$this->deletedBy   = $deletedBy;
 		$this->rowsDeleted = $rowsDeleted;
+		$this->reason      = $reason;
 	}
 
 	/**
@@ -71,5 +77,15 @@ class OptInDeletedEvent extends Event {
 
 	public function getRowsDeleted(): int {
 		return $this->rowsDeleted;
+	}
+
+	/**
+	 * Why the opt-in was deleted (`manual`, `manual_rest`,
+	 * `cron_expired_<status>`); empty string when the dispatcher did not say.
+	 *
+	 * @since 5.16.0
+	 */
+	public function getReason(): string {
+		return $this->reason;
 	}
 }

@@ -49,11 +49,11 @@ class SingleConsentExportController {
 	 */
 	public function handleExport(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( __( 'You do not have permission to perform this action.', 'double-opt-in' ), 403 );
+			wp_die( esc_html__( 'You do not have permission to perform this action.', 'double-opt-in' ), 403 );
 		}
 
 		if ( ! isset( $_REQUEST['_wpnonce'] ) || ! wp_verify_nonce( wp_unslash( $_REQUEST['_wpnonce'] ), 'doi_consent_export' ) ) {
-			wp_die( __( 'Security check failed.', 'double-opt-in' ), 403 );
+			wp_die( esc_html__( 'Security check failed.', 'double-opt-in' ), 403 );
 		}
 
 		$scope = isset( $_REQUEST['scope'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['scope'] ) ) : '';
@@ -66,12 +66,12 @@ class SingleConsentExportController {
 
 		$id = isset( $_REQUEST['id'] ) ? absint( $_REQUEST['id'] ) : 0;
 		if ( $id <= 0 ) {
-			wp_die( __( 'No records found.', 'double-opt-in' ) );
+			wp_die( esc_html__( 'No records found.', 'double-opt-in' ) );
 		}
 
 		$optIn = $this->repository->findById( $id );
 		if ( ! $optIn ) {
-			wp_die( __( 'No records found.', 'double-opt-in' ) );
+			wp_die( esc_html__( 'No records found.', 'double-opt-in' ) );
 		}
 
 		$record = $this->formatRecord( $optIn );
@@ -95,7 +95,7 @@ class SingleConsentExportController {
 		header( 'Pragma: no-cache' );
 		header( 'Expires: 0' );
 
-		echo $content;
+		echo $content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- raw CSV/JSON file download, not HTML
 		exit;
 	}
 
