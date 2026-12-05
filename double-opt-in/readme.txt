@@ -5,7 +5,7 @@ Tags: contact form 7, double opt-in, gdpr, email verification, newsletter
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 5.16.0
+Stable tag: 5.16.1
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -265,6 +265,9 @@ licensed under the SIL Open Font License 1.1 (see licenses/inter-OFL-1.1.txt).
 
 == Upgrade Notice ==
 
+= 5.16.1 =
+Security release: fixes a cross-site request forgery issue in the admin app (CVSS 8.8). Please update immediately.
+
 = 5.16.0 =
 Adds two columns to the opt-in table and fills them for existing sign-ups in the background; opt-out links in mails you already sent keep working, re-subscribing needs a link from a newer mail, and Gravity Forms settings are separated from posts with the same ID.
 
@@ -376,6 +379,9 @@ New features: Visual email editor, centralized form settings, GDPR anonymization
 Adds optional anonymous telemetry (opt-out). No breaking changes.
 
 == Changelog ==
+
+= 5.16.1 =
+* Security: fixed a cross-site request forgery issue in the admin app (CVSS 8.8). A crafted link opened by a logged-in administrator could make the admin app send a request to another part of the WordPress REST API with the administrator's permissions. Values from the address bar are now checked before any request is sent, and requests can no longer leave the plugin's own REST routes. Reported via Patchstack. Please update.
 
 = 5.16.0 =
 * Changed: the update adds two columns to the opt-in table. Existing sign-ups are filled in the background, a few hundred per run, so the update itself stays fast.

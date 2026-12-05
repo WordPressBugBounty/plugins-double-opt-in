@@ -5104,3 +5104,7 @@ msgstr "Unconfirmed opt-ins are not deleted automatically."
 #: packages/core/admin-ui/src/pages/SettingsPage.tsx
 msgid "Confirmed opt-ins are not deleted automatically."
 msgstr "Confirmed opt-ins are not deleted automatically."
+
+#: bundle-pro admin-ui BundleAddonsManager (DOI-83)
+msgid "Click the button below to install and activate the pending addons."
+msgstr "Click the button below to install and activate the pending addons."

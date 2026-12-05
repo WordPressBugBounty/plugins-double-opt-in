@@ -5347,3 +5347,7 @@ msgstr ""
 #: packages/core/admin-ui/src/pages/SettingsPage.tsx
 msgid "Next cleanup would delete %1$d unconfirmed opt-ins. Confirmed opt-ins are not deleted automatically."
 msgstr ""
+
+#: bundle-pro admin-ui BundleAddonsManager (DOI-83)
+msgid "Click the button below to install and activate the pending addons."
+msgstr ""
